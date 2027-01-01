@@ -34,8 +34,11 @@ from starlette.exceptions import HTTPException as AnyHTTPException
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "engine"))
+import checks  # noqa: E402
 import company_finder as cf  # noqa: E402
+import followers  # noqa: E402
 import places  # noqa: E402
+import website  # noqa: E402
 
 DATA_DIR = Path(os.environ.get("COMPANY_FINDER_DATA") or ROOT / "data").resolve()
 PAGE_DIR = ROOT / "frontend" / "dist"
@@ -111,9 +114,9 @@ class SearchRequest(BaseModel):
     refresh: bool = False
 
 
-def view(city: str = "", type: str = "", sort: Literal[tuple(cf.SORT_TEXT)] = "company",
-         dir: Literal["asc", "desc"] = "asc") -> dict:
-    return {"city": city, "company_type": type, "sort": sort, "descending": dir == "desc"}
+def view(city: str = "", type: str = "", contact: Literal[("", *cf.CONTACTS)] = "", site: str = "",
+         sort: Literal[tuple(cf.SORT_BY)] = "company", dir: Literal["asc", "desc"] = "asc") -> dict:
+    return {"city": city, "company_type": type, "contact": contact, "site": site, "sort": sort, "descending": dir == "desc"}
 
 
 View = Annotated[dict, Depends(view)]
@@ -146,28 +149,48 @@ def job_status(job: str):
 
 @app.get("/api/jobs/{job}/results")
 def job_results(job: str, view: View, limit: Annotated[int, Query(ge=1)] = 100):
-    result = cf.job_result(DATA_DIR, job)
-    rows = cf.select_companies(result["companies"], **view)
-    shown = rows[:limit]
-    if result["without_website"]:
-        shown = [{**company, "google": cf.google_link(company)} for company in shown]
+    result, companies = cf.job_result(DATA_DIR, job), checks.companies(DATA_DIR, job)
+    rows = cf.select_companies(companies, **view)
+    keys = followers.keys(DATA_DIR)
 
     def counts(key: str) -> list[dict]:
-        found = Counter(name for company in result["companies"] for name in company[key])
+        found = Counter(name for company in companies for name in company[key])
         return [{"name": name, "count": found[name]} for name in result[key]]
+
+    def for_page(company: dict) -> dict:
+        if site := company.get("site"):
+            company = {**company, "site": {"problems": website.problems(site), "uses": website.uses(site),
+                                           "unknown": site["state"] == "refused"}}
+        return {**company, "google": cf.google_link(company)} if result["without_website"] else company
 
     return {
         "summary": result["summary"], "without_website": result["without_website"],
         "releases": result["releases"], "notices": result["notices"],
         "cities": counts("cities"), "types": counts("types"),
-        "total": result["count"], "matching": len(rows), "companies": shown,
+        "contacts": [{"name": name, "count": sum(map(has, companies))} for name, has in cf.CONTACTS.items()],
+        "sites": website.count_choices(company.get("site") for company in companies),
+        "numbers": [network for network in followers.LOOK_UP if any(network in company.get("followers", {}) for company in companies)],
+        "missing_keys": [network for network in followers.LOOK_UP if network not in keys],
+        "to_check": len(checks.to_check(DATA_DIR, rows)), "check_limit": checks.LIMIT,
+        "total": result["count"], "matching": len(rows), "companies": [for_page(company) for company in rows[:limit]],
     }
+
+
+@app.post("/api/jobs/{job}/check", dependencies=[Depends(own_page_only)])
+def start_check(job: str, view: View):
+    """Check the first companies of this view that are not checked yet: their websites and followers."""
+    return checks.start(DATA_DIR, job, **view)
+
+
+@app.get("/api/jobs/{job}/check")
+def check_status(job: str):
+    return checks.status(DATA_DIR, job)
 
 
 @app.get("/api/jobs/{job}/csv")
 def job_csv(job: str, view: View):
     result, text = cf.job_result(DATA_DIR, job), io.StringIO(newline="")
-    cf.write_csv(text, cf.select_companies(result["companies"], **view), result["without_website"])
+    cf.write_csv(text, cf.select_companies(checks.companies(DATA_DIR, job), **view), result["without_website"])
     name = ("without-website" if result["without_website"] else "companies") + time.strftime("-%Y-%m-%d.csv")
     # utf-8-sig starts with a mark that tells Excel the file is UTF-8
     return Response(text.getvalue().encode("utf-8-sig"), media_type="text/csv; charset=utf-8",

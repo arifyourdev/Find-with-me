@@ -116,10 +116,13 @@ class Requests(ServerCase):
 
     def test_unknown_jobs(self):
         for job in ("0" * 32, "a" * 31, "A" * 32, "..%5c..%5cserver", "a" * 32 + "%0a"):
-            for path in (f"jobs/{job}", f"jobs/{job}/results", f"jobs/{job}/csv"):
+            for path in (f"jobs/{job}", f"jobs/{job}/results", f"jobs/{job}/csv", *[f"jobs/{job}/check"] * (job != "0" * 32)):
                 self.api(path, expect=400)
         self.api(f"jobs/{'0' * 32}/results?sort=nonsense", expect=422)
         self.api(f"jobs/{'0' * 32}/results?limit=0", expect=422)
+        self.api(f"jobs/{'0' * 32}/results?contact=nonsense", expect=422)
+        self.assertEqual(self.api(f"jobs/{'0' * 32}/check"), {"state": "none"})
+        self.api(f"jobs/{'0' * 32}/check", {}, 400)
 
     def test_unexpected_errors_reveal_nothing(self):
         with mock.patch.object(cf, "options", side_effect=RuntimeError("secret detail")):
@@ -132,7 +135,7 @@ class Jobs(ServerCase):
         super().setUpClass()
         rows = [place(n, f"Soft {n:03}", f"https://soft{n}.in", phone=f"+91{n}") for n in range(150)]
         rows += [place(900, "=Evil <b>", "https://evil.in", "marketing_agency", phone=None),
-                 place(901, "=Rani & <b>", None, phone="+919811000001", social="https://facebook.com/1")]
+                 place(901, "=Rani & <b>", None, phone="+919811000001", social="https://facebook.com/123456789", email="rani@gmail.com")]
         save_city(cls.data, "noida", rows)
 
     def finish(self, job):
@@ -173,19 +176,59 @@ class Jobs(ServerCase):
         answer = self.api(f"jobs/{job}/results")
         self.assertEqual((answer["without_website"], answer["summary"]), (True, "Software | Noida | no website"))
         rani = answer["companies"][0]
-        self.assertEqual((rani["company"], rani["phone"], rani["page"]), ("=Rani & <b>", "+919811000001", "https://facebook.com/1"))
+        self.assertEqual((rani["company"], rani["phone"], rani["email"]), ("=Rani & <b>", "+919811000001", "rani@gmail.com"))
+        self.assertEqual((rani["page"], rani["links"]), ("", {"facebook": "https://www.facebook.com/123456789"}))
         self.assertEqual(rani["google"], "https://www.google.com/maps/search/?api=1&query=%3DRani+%26+%3Cb%3E%2C+Noida+201301")
         _, headers, body = self.request(f"/api/jobs/{job}/csv")
         self.assertIn("without-website-", headers["Content-Disposition"])
         head, row = csv.reader(io.StringIO(body.decode("utf-8-sig")))
         self.assertEqual((head[0], head[-1], row[0], row[-1]), ("Company", "Look up on Google", "'=Rani & <b>", rani["google"]))
 
+    def test_check_from_start_to_csv(self):
+        job = self.api("search", {"cities": ["noida"], "types": ["software"]})["job"]
+        self.finish(job)
+        before = self.api(f"jobs/{job}/results")
+        self.assertEqual((before["sites"], before["numbers"], before["to_check"], before["check_limit"]), ([], [], 150, 200))
+        self.assertEqual(before["missing_keys"], ["youtube", "instagram"])
+        self.assertEqual(before["contacts"], [{"name": "With email", "count": 0}, {"name": "With phone", "count": 150},
+                                              {"name": "With social media", "count": 0}])
+
+        self.api(f"jobs/{job}/check", {}, 403, headers={})  # other websites cannot start a check
+        self.assertEqual(self.api(f"jobs/{job}/check")["state"], "none")
+        with mock.patch.object(cf.subprocess, "Popen") as popen:
+            self.assertEqual(self.api(f"jobs/{job}/check?sort=company&dir=desc&city=Noida", {})["state"], "running")
+        self.assertIn(f"--job={job}", popen.call_args.args[0])
+        cf.job_path(self.data, job, server.checks.ENDING).unlink()
+
+        instagram = "https://www.instagram.com/soft7/"
+        server.checks.save(self.data, {
+            "soft7.in": {"state": "open", "made": "WordPress", "analytics": True, "pixel": False, "phones": False, "warning": False,
+                         "email": "info@soft7.in", "links": {"instagram": instagram}},
+            "soft8.in": {"state": "gone", "links": {}}, instagram: {"followers": 4321}})
+        after = self.api(f"jobs/{job}/results?sort=instagram&dir=desc")
+        first = after["companies"][0]
+        self.assertEqual((first["email"], first["links"], first["followers"]), ("info@soft7.in", {"instagram": instagram}, {"instagram": 4321}))
+        self.assertEqual(first["site"], {"problems": ["Not made for phones"], "uses": ["WordPress", "Google Analytics"], "unknown": False})
+        self.assertEqual((after["numbers"], after["to_check"], after["contacts"][0]["count"]), (["instagram"], 148, 1))
+        self.assertEqual(after["sites"][0], {"name": "No longer exists", "count": 1})
+        gone = self.api(f"jobs/{job}/results?site=No%20longer%20exists")
+        self.assertEqual(([c["domain"] for c in gone["companies"]], gone["to_check"]), (["soft8.in"], 0))
+        self.assertIn("checked already", self.api(f"jobs/{job}/check?site=No%20longer%20exists", {}, 400)["message"])
+
+        rows = list(csv.DictReader(io.StringIO(self.request(f"/api/jobs/{job}/csv?contact=With%20email")[2].decode("utf-8-sig"))))
+        self.assertEqual([(row["Email"], row["Instagram followers"], row["Website check"], row["Made for phones"]) for row in rows],
+                         [("info@soft7.in", "4321", "Works", "no")])
+
     def test_results_from_before_this_choice_existed(self):
         job = "b" * 32
         cf.write_json(cf.job_path(self.data, job, ".result.json"), {
-            "summary": "x", "types": [], "cities": [], "releases": [], "notices": [], "count": 0, "companies": []})
-        self.assertFalse(self.api(f"jobs/{job}/results")["without_website"])
-        self.assertIn("companies-", self.request(f"/api/jobs/{job}/csv")[1]["Content-Disposition"])
+            "summary": "x", "types": [], "cities": [], "releases": [], "notices": [], "count": 1, "companies": [
+                {"company": "Old", "website": "https://old.in/", "domain": "old.in", "phone": "", "types": [], "cities": [], "address": ""}]})
+        answer = self.api(f"jobs/{job}/results?sort=email")
+        self.assertEqual((answer["without_website"], answer["companies"][0]["company"]), (False, "Old"))
+        _, headers, body = self.request(f"/api/jobs/{job}/csv")
+        self.assertIn("companies-", headers["Content-Disposition"])
+        self.assertIn("Old,https://old.in/,", body.decode("utf-8-sig"))
 
     def test_no_results(self):
         job = self.api("search", {"cities": ["noida"], "types": ["solar"]})["job"]
@@ -196,8 +239,19 @@ class Jobs(ServerCase):
         for number, (state, age, expected) in enumerate([("running", 0, "running"), ("running", 90, "error"), ("error", 0, "error")]):
             job = f"{number:032x}"
             cf.write_json(cf.job_path(self.data, job), {"state": state, "message": "x", "started": time.time() - age, "updated": time.time() - age})
-            self.assertEqual(self.api(f"jobs/{job}")["state"], expected)
+            with mock.patch.object(cf, "HEARTBEAT", 0.1):
+                self.assertEqual(self.api(f"jobs/{job}")["state"], expected)
             cf.job_path(self.data, job).unlink()
+
+    def test_a_search_goes_on_after_standby(self):
+        """Right after the computer woke up, the last sign of life is old, but the next one comes soon."""
+        path, old = cf.job_path(self.data, "d" * 32), time.time() - 900
+        job = {"state": "running", "message": "x", "started": old}
+        cf.write_json(path, {**job, "updated": old})
+        with mock.patch.object(cf.time, "sleep", lambda _: cf.write_json(path, {**job, "updated": time.time()})):
+            status = cf.job_status(self.data, "d" * 32)
+        self.assertEqual((status["state"], status["elapsed"]), ("running", 900))
+        path.unlink()
 
     def test_too_many_searches(self):
         with mock.patch.object(cf, "MAX_JOBS", 0):

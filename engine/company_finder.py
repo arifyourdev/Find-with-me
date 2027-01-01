@@ -36,6 +36,8 @@ from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 import places
+import website
+from contacts import NETWORKS, best_email, emails_in, is_free, profile, profiles
 from words import fold, phrase_key, singular, split_words, tokenize
 
 HERE = Path(__file__).resolve().parent
@@ -45,7 +47,7 @@ S3_REGION = "us-west-2"
 
 MAX_TEXT = 300
 CACHE_DAYS = 60            # a saved city is downloaded again after this many days
-CACHE_FORMAT = 2           # raise this when the saved columns change; older files are then downloaded again
+CACHE_FORMAT = 3           # raise this when the saved columns change; older files are then downloaded again
 # Overture rates from 0 to 1 how sure it is that a place exists. A website is one more sign of life, so without one
 # the rating has to be higher. The key is "without a website".
 MIN_CONFIDENCE = {False: 0.2, True: 0.5}
@@ -520,6 +522,8 @@ def connect(data_dir: Path, remote: bool = False):
     temporary.mkdir(exist_ok=True)
     con.execute("SET temp_directory = " + sql_text((temporary / str(os.getpid())).as_posix()))
     con.execute(f"SET memory_limit = '{MEMORY_MB}MB'")
+    # Each thread keeps a block of data in memory, so with too many of them a large search would not fit into the limit.
+    con.execute(f"SET threads = {min(os.cpu_count() or 1, max(1, MEMORY_MB // 128))}")
     con.execute("SET preserve_insertion_order = false")
     if remote:
         load_httpfs(con)
@@ -680,6 +684,8 @@ def data_files(data_dir: Path, release: str) -> dict[str, list]:
 
 
 OPEN_ONLY = "AND operating_status IS DISTINCT FROM 'permanently_closed'"
+# Fields that a search can do without: (field, how it is used, what replaces it)
+OPTIONAL = [("operating_status", OPEN_ONLY, ""), ("emails", "websites, emails,", "websites, NULL::VARCHAR[] AS emails,")]
 
 
 def inside(bbox) -> str:
@@ -713,7 +719,7 @@ def download_city(data_dir: Path, city_id: str, release: str, files: dict[str, l
     tmp = parquet.with_name(f"{city_id}.{os.getpid()}.part")
     query = f"""
         COPY (
-            SELECT id, names.primary AS name, websites, socials, phones,
+            SELECT id, names.primary AS name, websites, emails, socials, phones,
                    addresses[1].freeform AS street, addresses[1].locality AS locality,
                    addresses[1].region AS region, addresses[1].postcode AS postcode,
                    taxonomy.primary AS category, taxonomy.hierarchy AS hierarchy, basic_category,
@@ -735,8 +741,9 @@ def download_city(data_dir: Path, city_id: str, release: str, files: dict[str, l
             except Exception as exc:
                 if pause is None:
                     raise
-                if "operating_status" in str(exc):  # should a later release no longer have this field
-                    query, pause = query.replace(OPEN_ONLY, ""), 0
+                for field, use, instead in OPTIONAL:  # should a later release no longer have this field
+                    if field in str(exc) and use in query:
+                        query, pause = query.replace(use, instead), 0
             finally:
                 stop.set()
                 watcher.join()
@@ -849,9 +856,11 @@ HOST_SQL = r"regexp_extract(lower(trim(websites[1])), '^(?:https?://)?(?:www\.)?
 
 
 def tidy(value) -> str:
-    text = re.sub(r"\\[tnr](?![a-z])", " ", str(value or ""))  # some records hold a literal "\t"
-    text = "".join(" " if unicodedata.category(ch)[0] == "C" else ch for ch in text)
-    return re.sub(r"\s+", " ", text).strip(" ,")
+    text = str(value or "")
+    if "\\" in text or not text.isprintable():  # rare, so the slow part is skipped for all others
+        text = re.sub(r"\\[tnr](?![a-z])", " ", text)  # some records hold a literal "\t"
+        text = "".join(" " if unicodedata.category(ch)[0] == "C" else ch for ch in text)
+    return " ".join(text.split()).strip(" ,")
 
 
 @lru_cache(maxsize=None)
@@ -919,7 +928,7 @@ def load_places(con, data_dir: Path, city_ids: list[str]) -> None:
         # Boxes overlap. A place that lies in two of them belongs to the smaller one.
         elsewhere = "".join(f" AND NOT (lon BETWEEN {x.bbox[0]} AND {x.bbox[2]} AND lat BETWEEN {x.bbox[1]} AND {x.bbox[3]})"
                             for x in earlier if same_data(x, city) and overlap(x.bbox, city.bbox))
-        parts.append(f"""SELECT id, name, websites, socials, phones, street, locality, region, postcode, category, hierarchy,
+        parts.append(f"""SELECT id, name, websites, emails, socials, phones, street, locality, region, postcode, category, hierarchy,
                                 confidence, lon, lat, '{city.id}' AS searched, '{city.country}' AS country, {HOST_SQL} AS host
                          FROM read_parquet({sql_text(cache_paths(data_dir, city.id)[0].as_posix())}) WHERE true{elsewhere}""")
         earlier.append(city)
@@ -936,6 +945,18 @@ def load_places(con, data_dir: Path, city_ids: list[str]) -> None:
     hosts = [host for host, in con.execute("SELECT DISTINCT host FROM places WHERE host <> ''").fetchall()]
     con.execute("CREATE TEMP TABLE sites AS SELECT unnest(?::VARCHAR[]) AS host, unnest(?::VARCHAR[]) AS domain",
                 [hosts, [domain_of(host) for host in hosts]])
+
+
+def listed_email(emails) -> str:
+    """The email address of a place, unless it is badly written or belongs to a directory."""
+    for value in emails or []:
+        value = tidy(value).lower()
+        if emails_in(value) == [value]:
+            host = value.partition("@")[2]
+            tails = {host[i:] for i in range(len(host)) if i == 0 or host[i - 1] == "."}
+            if is_free(value) or tails.isdisjoint(site_lists()[0]):
+                return value
+    return ""
 
 
 def query_companies(data_dir: Path, city_ids: list[str], type_ids: list[str], without_website: bool,
@@ -987,15 +1008,16 @@ def places_with_website(con, names: dict, type_ids: list[str], flags: str, param
            WHERE domain IS NOT NULL GROUP BY 1 HAVING count(*) >= 8 OR count(*) FILTER (training) > 0""").fetchall()}
     rows = con.execute(f"""
         SELECT * FROM (
-            SELECT name, websites, phones, street, locality, region, postcode, coalesce(confidence, 0) AS trust, lon, lat,
-                   category, country, searched, {flags} AS flags
+            SELECT name, websites, emails, socials, phones, street, locality, region, postcode, coalesce(confidence, 0) AS trust,
+                   lon, lat, category, country, searched, {flags} AS flags
             FROM places WHERE host IS NOT NULL AND NOT training AND trust >= ?)
         WHERE list_contains(flags, true) ORDER BY trust DESC LIMIT {MATCHES}""", params + [min_confidence])
 
     order = [type_info(t)["label"] for t in type_ids]
     by_domain: dict[str, dict] = {}
     while chunk := rows.fetchmany(10_000):
-        for name, websites, phones, street, locality, region, postcode, trust, lon, lat, category, country, searched, on in chunk:
+        for (name, websites, emails, socials, phones, street, locality, region, postcode, trust, lon, lat, category, country,
+             searched, on) in chunk:
             site = company_site(websites)
             city = city_of(searched, locality, region, lon, lat) if site else None
             name = tidy(name)
@@ -1004,14 +1026,20 @@ def places_with_website(con, names: dict, type_ids: list[str], flags: str, param
             url, domain = site
             phone = tidy(next((p for p in phones or [] if p), ""))
             address = full_address(country, street, locality, region, postcode)
-            company = by_domain.setdefault(domain, {"rank": None, "matches": 0, "types": {}, "cities": {}})
+            company = by_domain.setdefault(domain, {"rank": None, "matches": 0, "types": {}, "cities": {}, "emails": {}, "links": {}})
             company["matches"] += 1
             # Every detail counts, so that equally good places never swap from one search to the next.
             rank = (-(trust + (0.1 if phone else 0)), name, address, url, phone, city)
+            labels = type_labels_of(type_ids, on, category)
             if company["rank"] is None or rank < company["rank"]:
-                company.update(rank=rank, near=town_of(country, locality, postcode))
-            company["types"].update(dict.fromkeys(type_labels_of(type_ids, on, category)))
+                company.update(rank=rank, near=town_of(country, locality, postcode), type=labels[:1])
+            company["types"].update(dict.fromkeys(labels))
             company["cities"][names[city]] = None
+            # Of several places the best one that has an address or a profile provides it.
+            if email := listed_email(emails):
+                company["emails"][email] = min(rank, company["emails"].get(email, rank))
+            for network, link in profiles([*websites, *(socials or [])]).items():
+                company["links"][network] = min((rank, link), company["links"].get(network, (rank, link)))
 
     companies = []
     for domain, found in by_domain.items():
@@ -1022,11 +1050,13 @@ def places_with_website(con, names: dict, type_ids: list[str], flags: str, param
         if taught * 2 >= everything:
             continue  # the domain mostly belongs to an institute
         trust, name, address, url, phone, _ = found["rank"]
-        types = list(found["types"])
         companies.append({
             "company": name, "website": url, "domain": domain, "phone": phone,
-            "types": types[:1] if type_ids == ["all"] else sorted(types, key=order.index),
-            "cities": list(found["cities"]), "address": address, "near": found["near"], "trust": -trust,
+            "email": best_email(sorted(found["emails"], key=found["emails"].get), domain),
+            "links": {network: found["links"][network][1] for network in NETWORKS if network in found["links"]},
+            "types": found["type"] if type_ids == ["all"] else sorted(found["types"], key=order.index),
+            "cities": [city for city in names.values() if city in found["cities"]],
+            "address": address, "near": found["near"], "trust": -trust,
         })
     return companies
 
@@ -1080,7 +1110,7 @@ def places_without_website(con, names: dict, type_ids: list[str], flags: str, pa
         WITH shared AS (SELECT phone_key FROM keyed GROUP BY 1 HAVING count(DISTINCT name_key) > 3),  -- call centres
         chains AS (SELECT name_key FROM keyed GROUP BY 1 HAVING count(*) > 10)
         SELECT * FROM (
-            SELECT name, websites, socials, phones, street, locality, region, postcode, lon, lat, category, starts, name_key,
+            SELECT name, websites, emails, socials, phones, street, locality, region, postcode, lon, lat, category, starts, name_key,
                    CASE WHEN phone_key IN (FROM shared) THEN '' ELSE phone_key END AS phone_key, country, searched,
                    {flags} AS flags, coalesce(confidence, 0) AS trust, id
             FROM keyed WHERE NOT has_site AND NOT training AND NOT regexp_matches(name_key, ?)
@@ -1093,23 +1123,27 @@ def places_without_website(con, names: dict, type_ids: list[str], flags: str, pa
 
     companies, seen = [], {}
     while len(companies) <= MAX_RESULTS and (chunk := rows.fetchmany(10_000)):
-        for (name, websites, socials, phones, street, locality, region, postcode, lon, lat, category, starts, name_key,
+        for (name, websites, emails, socials, phones, street, locality, region, postcode, lon, lat, category, starts, name_key,
              phone_key, country, searched, on, trust, _id) in chunk:
             name, city = tidy(name), city_of(searched, locality, region, lon, lat)
             if city not in names or not name or company_site(websites) or not brands.isdisjoint(starts):
                 continue
             phone = tidy(phones[0]) if phone_key else ""
-            page = next((cleaned[0] for cleaned in map(clean_url, [*(websites or []), *(socials or [])]) if cleaned), "")
+            pages = [cleaned[0] for cleaned in map(clean_url, [*(websites or []), *(socials or [])]) if cleaned]
+            links, email = profiles(pages), listed_email(emails)
+            page = next((page for page in pages if not profile(page)), "")  # a directory, for example
             types = type_labels_of(type_ids, on, category)
             keys = [("name", name_key, tidy(postcode) or city)] + ([("phone", phone_key)] if phone_key else [])
             same = next((seen[key] for key in keys if key in seen), None)
             if same is None:
-                same = {"company": name, "website": "", "domain": "", "phone": phone, "types": types, "cities": [names[city]],
-                        "address": full_address(country, street, locality, region, postcode),
+                same = {"company": name, "website": "", "domain": "", "phone": phone, "email": email, "links": links,
+                        "types": types, "cities": [names[city]], "address": full_address(country, street, locality, region, postcode),
                         "near": town_of(country, locality, postcode), "page": page, "trust": trust}
                 companies.append(same)
             else:  # the same business listed twice: only fill the gaps
-                same["phone"], same["page"] = same["phone"] or phone, same["page"] or page
+                for detail, value in (("phone", phone), ("email", email), ("page", page)):
+                    same[detail] = same[detail] or value
+                same["links"] = {**links, **same["links"]}
                 if type_ids != ["all"]:
                     same["types"] = [type_info(t)["label"] for t in type_ids if type_info(t)["label"] in same["types"] + types]
             for key in keys:
@@ -1150,23 +1184,38 @@ def search(data_dir: Path, city_ids, type_ids, without_website=False, refresh=Fa
 
 # ------------------------------------------------------------- filter, sort and export
 
-SORT_TEXT = {
+# "email", "links", "followers" and "site" can be missing: in results from before they existed, or before a check.
+SORT_BY = {
     "company": lambda c: re.sub(r"^\W+", "", c["company"]) or c["company"],  # "#1 Salon" belongs with the numbers
     "website": lambda c: c["domain"],
     "phone": lambda c: c["phone"],
+    "email": lambda c: c.get("email", ""),
+    "instagram": lambda c: c.get("followers", {}).get("instagram", ""),
+    "youtube": lambda c: c.get("followers", {}).get("youtube", ""),
     "type": lambda c: ", ".join(c["types"]),
     "city": lambda c: ", ".join(c["cities"]),
     "address": lambda c: c["address"],
 }
+CONTACTS = {
+    "With email": lambda c: bool(c.get("email")),
+    "With phone": lambda c: bool(c["phone"]),
+    "With social media": lambda c: bool(c.get("links")),
+}
 
 
-def select_companies(companies: list[dict], city="", company_type="", sort="company", descending=False) -> list[dict]:
+def select_companies(companies: list[dict], city="", company_type="", contact="", site="", sort="company", descending=False) -> list[dict]:
     """The companies for one view. The table and the CSV both use this, so they always match."""
-    text = SORT_TEXT[sort]
+    value = SORT_BY[sort]
+
+    def key(company: dict):
+        found = value(company)
+        return fold(found).lower() if isinstance(found, str) else found
+
     rows = [c for c in companies
-            if (not city or city in c["cities"]) and (not company_type or company_type in c["types"])]
-    filled = sorted((c for c in rows if text(c)), key=lambda c: fold(text(c)).lower(), reverse=descending)
-    return filled + [c for c in rows if not text(c)]  # blanks always last
+            if (not city or city in c["cities"]) and (not company_type or company_type in c["types"])
+            and (not contact or CONTACTS[contact](c)) and (not site or site in website.choices(c.get("site")))]
+    filled = sorted((c for c in rows if value(c) != ""), key=key, reverse=descending)
+    return filled + [c for c in rows if value(c) == ""]  # blanks always last
 
 
 def safe_cell(value: str) -> str:
@@ -1186,13 +1235,20 @@ def write_csv(handle, companies: list[dict], without_website=False) -> None:
         "Company": lambda c: c["company"],
         "Website": lambda c: c["website"],
         "Phone": lambda c: c["phone"],
+        "Email": lambda c: c.get("email", ""),
         "Type": lambda c: ", ".join(c["types"]),
         "City": lambda c: ", ".join(c["cities"]),
         "Address": lambda c: c["address"],
     }
+    for network, label in NETWORKS.items():
+        columns[label] = lambda c, network=network: c.get("links", {}).get(network, "")
+        if network in SORT_BY:
+            columns[f"{label} {website.FOLLOWERS[network]}"] = lambda c, network=network: str(SORT_BY[network](c))
     if without_website:
         del columns["Website"]
         columns.update({"Other page": lambda c: c["page"], "Look up on Google": google_link})
+    else:
+        columns.update({name: lambda c, name=name: website.report(c.get("site")).get(name, "") for name in website.REPORT})
     writer = csv.writer(handle)
     writer.writerow(columns)
     for c in companies:
@@ -1245,33 +1301,37 @@ def start_job(data_dir: Path, city_ids, type_ids, without_website=False, refresh
     """Start a search in a process of its own and return its id. It goes on even if the web server restarts."""
     city_ids, type_ids = check_cities(city_ids), check_types(type_ids)
     job_id = secrets.token_hex(16)
+    launch(data_dir, job_path(data_dir, job_id), "Starting the search", "company_finder.py",
+           [f"--run-job={job_id}", "--cities=" + ",".join(city_ids), "--types=" + ",".join(type_ids)]
+           + ["--no-website"] * without_website + ["--refresh"] * refresh)
+    return job_id
+
+
+def launch(data_dir: Path, path: Path, message: str, script: str, arguments: list[str]) -> None:
+    """Start one of the scripts in this folder in a process of its own; it reports its progress in the file "path"."""
     try:
         with _start_lock:  # so that two requests at once cannot both take the last free place
             tidy_and_count_jobs(data_dir)
             now = time.time()
-            write_json(job_path(data_dir, job_id), {"state": "running", "stage": "start", "started": now, "updated": now,
-                                                    "message": "Starting the search"})
+            write_json(path, {"state": "running", "stage": "start", "started": now, "updated": now, "message": message})
     except OSError as exc:
-        log(data_dir, f"could not start a search: {exc}")
+        log(data_dir, f"could not start a job: {exc}")
         raise FinderError("The data folder cannot be written to. Check its permissions and the free disk space "
                           "(see README.md).") from exc
-    command = [sys.executable, "-X", "utf8", str(HERE / "company_finder.py"), f"--run-job={job_id}",
-               "--cities=" + ",".join(city_ids), "--types=" + ",".join(type_ids), f"--data-dir={data_dir}"]
-    command += ["--no-website"] * without_website + ["--refresh"] * refresh
+    command = [sys.executable, "-X", "utf8", str(HERE / script), *arguments, f"--data-dir={data_dir}"]
     detach = {"start_new_session": True}
     if os.name == "nt":
         detach = {"creationflags": subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP}
     process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                close_fds=True, cwd=str(HERE), **detach)
     threading.Thread(target=process.wait, daemon=True).start()  # otherwise it stays behind as a zombie on Linux
-    return job_id
 
 
 def tidy_and_count_jobs(data_dir: Path) -> None:
     """Delete old jobs, and refuse a new one while too many are running."""
     now, running, results = time.time(), 0, []
     for path in jobs_folder(data_dir).glob("*.json"):
-        if not re.fullmatch(r"[a-f0-9]{32}(\.result)?\.json", path.name):
+        if not re.fullmatch(r"[a-f0-9]{32}(\.result|\.check)?\.json", path.name):
             continue
         try:
             written = path.stat().st_mtime
@@ -1295,14 +1355,28 @@ def tidy_and_count_jobs(data_dir: Path) -> None:
         raise FinderError("Other searches are still running. Please wait a moment and try again.")
 
 
+def read_status(path: Path, stopped: str) -> dict | None:
+    """The progress of a job, or None when there is no such job. "stopped" is the message for one that died."""
+    def is_dead() -> bool:
+        return job["state"] == "running" and time.time() - job["updated"] > STALE_AFTER
+
+    job = read_json(path)
+    if job is None:
+        return None
+    if is_dead():  # or the computer has just woken up from standby, and the job goes on in a moment
+        time.sleep(2 * HEARTBEAT)
+        job = read_json(path) or job
+    if is_dead():
+        job.update(state="error", message=stopped)
+    job["elapsed"] = max(0, int(time.time() - job["started"]))
+    return job
+
+
 def job_status(data_dir: Path, job_id: str) -> dict:
-    job = read_json(job_path(data_dir, job_id))
+    job = read_status(job_path(data_dir, job_id), "The search stopped unexpectedly. Please search again; cities that finished "
+                                                  "downloading are saved.")
     if job is None:
         raise FinderError("This search is no longer available. Please search again.")
-    if job["state"] == "running" and time.time() - job["updated"] > STALE_AFTER:
-        job.update(state="error", message="The search stopped unexpectedly. Please search again; cities that finished "
-                                          "downloading are saved.")
-    job["elapsed"] = max(0, int(time.time() - job["started"]))
     return job
 
 
@@ -1317,8 +1391,17 @@ def job_result(data_dir: Path, job_id: str) -> dict:
 
 
 def run_job(data_dir: Path, job_id: str, city_ids, type_ids, without_website=False, refresh=False) -> None:
-    path = job_path(data_dir, job_id)
-    job = {"state": "running", "stage": "start", "message": "Starting the search", "started": time.time(), "updated": 0}
+    def work(report) -> dict:
+        result = search(data_dir, city_ids, type_ids, without_website, refresh, report=report)
+        write_json(job_path(data_dir, job_id, ".result.json"), result)
+        return {"count": result["count"]}
+
+    run_in_background(data_dir, job_path(data_dir, job_id), "The search", work)
+
+
+def run_in_background(data_dir: Path, path: Path, name: str, work) -> None:
+    """Run work(report) and write its progress into the file "path"; what it returns is part of the last report."""
+    job = {"state": "running", "stage": "start", "message": f"{name} is starting", "started": time.time(), "updated": 0}
     mutex, finished = threading.Lock(), threading.Event()
 
     def report(**changes) -> None:
@@ -1331,7 +1414,7 @@ def run_job(data_dir: Path, job_id: str, city_ids, type_ids, without_website=Fal
             try:
                 write_json(path, job)
             except OSError:
-                log(data_dir, f"job {job_id}: could not write progress")
+                log(data_dir, f"{path.name}: could not write progress")
 
     def heartbeat() -> None:
         while not finished.wait(HEARTBEAT):
@@ -1339,16 +1422,13 @@ def run_job(data_dir: Path, job_id: str, city_ids, type_ids, without_website=Fal
 
     threading.Thread(target=heartbeat, daemon=True).start()
     try:
-        result = search(data_dir, city_ids, type_ids, without_website, refresh, report=report)
-        write_json(job_path(data_dir, job_id, ".result.json"), result)
-        report(state="done", stage="done", message="Finished", count=result["count"])
+        report(**{"state": "done", "stage": "done", "message": "Finished", **work(report)})
     except FinderError as exc:
-        log(data_dir, f"job {job_id}: {exc}")
+        log(data_dir, f"{path.name}: {exc}")
         report(state="error", message=str(exc))
     except Exception:
-        log(data_dir, f"job {job_id} crashed\n{traceback.format_exc()}")
-        report(state="error", message="The search stopped because of an unexpected problem. "
-                                      "Details are in data/logs/engine.log.")
+        log(data_dir, f"{path.name} crashed\n{traceback.format_exc()}")
+        report(state="error", message=f"{name} stopped because of an unexpected problem. Details are in data/logs/engine.log.")
 
 
 # --------------------------------------------------------------------- command line

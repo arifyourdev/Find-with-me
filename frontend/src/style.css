@@ -13,7 +13,7 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; }
-.wrap { width: min(1240px, 100% - 32px); margin-inline: auto; }
+.wrap { width: min(1400px, 100% - 32px); margin-inline: auto; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .muted { color: var(--muted); font-size: 14px; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -74,6 +74,10 @@ progress { width: 100%; height: 10px; accent-color: var(--accent); }
 .is-saved { color: var(--accent); }
 .is-downloading { color: var(--text); font-weight: 600; }
 
+.check { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 16px 20px; }
+.check > div { flex: 1 1 420px; }
+.check p { margin: 4px 0 0; }
+
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .toolbar h2 { margin: 0; font-size: 22px; font-variant-numeric: tabular-nums; }
 .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
@@ -98,14 +102,19 @@ th[aria-sort="ascending"] button::after { content: "↑"; opacity: 1; }
 th[aria-sort="descending"] button::after { content: "↓"; opacity: 1; }
 td { padding: 11px 14px; vertical-align: top; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 tbody tr:last-child td { border-bottom: 0; }
-.is-company { font-weight: 600; min-width: 190px; }
+.is-company { font-weight: 600; min-width: 170px; }
 .is-website { min-width: 170px; }
 .is-phone { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.is-type, .is-city { min-width: 120px; }
-.is-page { min-width: 150px; }
-.is-address { min-width: 240px; color: var(--muted); font-size: 14px; }
+.is-email { min-width: 180px; }
+.is-instagram, .is-youtube { font-variant-numeric: tabular-nums; }
+.is-links { min-width: 110px; }
+.is-links a { display: inline-block; margin-right: 10px; }
+.is-type, .is-city { min-width: 110px; }
+.is-address { min-width: 210px; color: var(--muted); font-size: 14px; }
 .is-google { white-space: nowrap; }
 td a { color: var(--accent); }
+.findings { margin-top: 4px; }
+.tag.bad { background: var(--warn-bg); color: var(--warn-text); }
 .tag { display: inline-block; margin: 0 4px 4px 0; padding: 1px 8px; border-radius: 6px; background: var(--tint); font-size: 13px; white-space: nowrap; }
 
 @media (max-width: 760px) {

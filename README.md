@@ -6,6 +6,10 @@ and get businesses that have none. It works for cities, states and countries all
 "restaurants in Texas", "software companies in Germany". The data comes from
 [Overture Maps Places](https://docs.overturemaps.org/guides/places/) (free and open, no API key).
 
+Each company comes with its phone number, email address and social media links, if they are known. One more click checks the
+companies' websites: which ones no longer exist, what they are made with, and what is missing. With free keys of your own you
+also see how many followers a company has on Instagram and YouTube.
+
 - **Page:** React, built with Vite
 - **Server and search engine:** Python, with FastAPI and DuckDB
 
@@ -120,15 +124,90 @@ sudo systemctl reload nginx
   chains where only a few of many branches match, such as a bank with one branch filed under "software".
 - **If the place or type is missing**, the page asks for it. Possible typos are offered as suggestions, never assumed.
 - **"All types"** stands for every kind of business. Parks, stations, cash machines, banks and housing blocks are left out.
-- **CSV:** cells starting with `=`, `+`, `-` or `@` get a leading `'` so that spreadsheets do not run them. This includes
-  phone numbers such as `+91…`.
+- **CSV:** it has the companies that the filters show, in the same order. Cells starting with `=`, `+`, `-` or `@` get a
+  leading `'` so that spreadsheets do not run them. This includes phone numbers such as `+91…`.
+
+## Email addresses, social media and the website check
+
+The map data already has an email address for about half of the companies. **Check 200 websites** finds more: it opens the
+homepages of the companies, and their contact pages if needed, and adds what it finds to the table and the CSV.
+
+| In the table | Meaning |
+|---|---|
+| No longer exists | The address is not in use any more |
+| Expired or empty | For sale, suspended, "coming soon", or taken over by somebody else |
+| Does not answer, Shows an error | Tried twice |
+| Only forwards elsewhere | Leads to a social media or directory page |
+| Security warning | Browsers warn every visitor, because the certificate is out of date or belongs to another name |
+| Not made for phones | The page does not adapt to small screens |
+| WordPress, Shopify, Wix … | What the website is made with, if that can be recognised |
+| Google Analytics, Facebook pixel | The homepage has Google's code for counting visitors, or Facebook's code for its ads |
+| Could not be checked | The website does not let programs in. It may work well in your browser. |
+
+- **Up to 200 companies at a time**, in the order of the table, so filter and sort it first. This takes one to two minutes.
+  Click again for the next 200.
+- **Email addresses are not tested**, so some will not work any more. Many countries have rules for advertising by email. In
+  Germany, for example, even companies have to agree first. Check the rules before you write to many companies.
+- **"No Google Analytics" and "No Facebook pixel"** mean that the homepage does not show them to this tool. Some websites load
+  them only after a visitor has accepted cookies.
+- **Only the companies' own websites are opened**, never Google, Facebook, Instagram or LinkedIn pages, which forbid copying by
+  programs. If a website asks programs to stay out (`robots.txt`), or hides its email address from them, this is respected.
+- **The findings are saved** in `data/checks.db` and also appear in later searches. They are deleted after 30 days. Websites that
+  did not answer, showed an error or could not be checked can be checked again after one day.
+
+## Follower numbers
+
+The links to social media work without any setup. For the numbers, YouTube and Instagram ask for a free key of your own. Without
+keys, everything else works as usual. Facebook, LinkedIn, X and TikTok do not offer these numbers to small tools like this one.
+
+Paste your keys into the file `data/keys.txt`, right after the `=` signs, and save it. The tool creates this file when it shows
+its first results. You do not need to restart anything. Then click the check button again: it now also looks up the followers.
+**Keep the keys private.** Git leaves out the `data` folder, so they are not uploaded with the project.
+
+### YouTube (about 5 minutes)
+
+1. Open the [Google Cloud console](https://console.cloud.google.com/), sign in with a Google account and create a project.
+2. Go to **APIs & Services > Library**, search for **YouTube Data API v3** and click **Enable**.
+3. Go to **APIs & Services > Credentials** and click **Create credentials > API key**.
+4. Under **API restrictions**, choose **Restrict key** and select only **YouTube Data API v3**. Leave **Application restrictions**
+   on **None**.
+5. Copy the key into `data/keys.txt`, after `YOUTUBE_KEY=`.
+
+YouTube rounds the numbers down to three digits (123,000 for 123,456), and channels can hide them. Addresses such as
+`youtube.com/c/name` cannot be looked up.
+
+### Instagram (about 30 minutes)
+
+Instagram only gives these numbers to owners of a professional account, and only for other professional accounts (business or
+creator). These steps follow [Meta's guide](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-unified-login/get-started)
+from January 2027. They could not be tried out here, and Meta often changes its pages, so names may differ.
+
+1. In the Instagram app, switch your own account to a professional account. This is free.
+2. Open [Meta for Developers](https://developers.facebook.com/apps) and click **Create App**. Enter a name and your email address.
+3. As the use case, choose **Manage messaging & content on Instagram**, then choose or create a business portfolio, and go on to
+   the dashboard.
+4. Open **Use cases > Manage messaging & content on Instagram > Customize > API setup with Unified login**.
+5. Under **Generate access tokens**, click **Add account** and add your own Instagram account. Accept the invitation on
+   instagram.com: **Settings > Website permissions > Apps and websites > Tester invites**.
+6. Back in the dashboard, click **Generate token**. Copy it at once into `data/keys.txt`, after `INSTAGRAM_TOKEN=`, because Meta
+   shows it only once.
+
+The key needs the permissions `instagram_basic` and `instagram_manage_insights`, and with a Facebook page also
+`pages_read_engagement`. As long as only you use the app, Meta does not have to review it. Depending on the settings of the app,
+the key can expire; the page then tells you, and you repeat step 6.
+
+**If your Instagram account is connected to a Facebook page**, there is a second way: in the
+[Graph API Explorer](https://developers.facebook.com/tools/explorer), select your app, add the three permissions above and
+`pages_show_list`, and click **Generate Access Token**. Such a key is valid for a few hours, or about 60 days after you extend it.
+
+Instagram allows about 200 look-ups per hour. If they are used up, the page says so; check the rest an hour later.
 
 ## Businesses without a website
 
 Say it in the request ("without a website", "no website"), or choose **Has none** under "What I understood".
 
 - **"No website" means that the open data lists none.** It is not proof. A social media or directory page does not count as
-  a website; the table shows it under "Other page".
+  a website; the table shows it under "Social media".
 - **Left out, because they probably do have a website:** businesses whose name or phone number also appears on a listing
   with a website, branches of brands that have one, and names that appear more than 10 times.
 - **Also left out:** listings Overture rates below 0.5 (of 1) for being real, schools and training institutes, government
@@ -147,6 +226,10 @@ company-finder/
 ├── engine/
 │   ├── company_finder.py      the search engine (also works on its own)
 │   ├── places.py, words.py    finds places in a request
+│   ├── contacts.py            recognises email addresses and social media profiles
+│   ├── checks.py              checks the companies of a search in the background and saves what it finds
+│   ├── website.py             opens one website and notes what it says
+│   ├── followers.py           asks YouTube and Instagram for follower numbers
 │   ├── cities.json            56 Indian cities with exact map boxes, Delhi NCR and other groups
 │   ├── world.json             all other cities, states and countries
 │   ├── types.json             company types, the words for them, Overture categories
@@ -159,7 +242,7 @@ company-finder/
 │   ├── dist/                  the finished page that the server sends
 │   └── package.json, package-lock.json, vite.config.js, index.html, public/
 ├── tests/                     automated tests
-└── data/                      saved cities, searches and logs (created while running)
+└── data/                      saved cities, searches, checks, your keys and logs (created while running)
 ```
 
 - **Add a city:** in India, copy an entry in `engine/cities.json` and set its box as `[west, south, east, north]`. Elsewhere,
@@ -216,6 +299,7 @@ Set these as environment variables (on a VPS: `Environment=NAME=value` lines und
 | Could not start on port 8080 | It may already be running: open <http://localhost:8080>. Otherwise set another `COMPANY_FINDER_PORT`. |
 | The data folder cannot be written to | Run the `chown` command above, and check the free disk space |
 | Could not reach Overture Maps / The download failed | Check the internet connection and search again. Finished cities are kept. |
+| YouTube / Instagram did not accept the key | Copy the key into `data/keys.txt` again, without spaces or line breaks, or make a new one |
 | Anything else | See `data/logs/engine.log` and the window or log of the server |
 
 ## Credits

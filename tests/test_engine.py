@@ -215,6 +215,24 @@ class Exporting(unittest.TestCase):
     def names(self, **view):
         return "".join(c["company"] for c in cf.select_companies(self.ROWS, **view))
 
+    def test_contact_and_website_filters(self):
+        site = {"state": "open", "made": "WordPress", "analytics": False, "pixel": True, "phones": False, "warning": False}
+        rows = [{**self.ROWS[0], "email": "b@b.in"}, {**self.ROWS[1], "site": site, "links": {"x": "https://x.com/a"}},
+                {**self.ROWS[2], "site": {"state": "gone"}}]
+        for view, expected in (({"contact": "With email"}, "b"), ({"contact": "With phone"}, "bc"), ({"contact": "With social media"}, "A"),
+                               ({"site": "No longer exists"}, "c"), ({"site": "Not checked yet"}, "b"), ({"site": "Works"}, "A"),
+                               ({"site": "Not made for phones"}, "A"), ({"site": "No Google Analytics"}, "A"),
+                               ({"site": "No Facebook pixel"}, ""), ({"site": "Made with WordPress"}, "A"), ({"site": "nonsense"}, "")):
+            self.assertEqual("".join(c["company"] for c in cf.select_companies(rows, **view)), expected, view)
+
+    def test_most_followers_first(self):
+        rows = [{"company": name, "followers": followers} for name, followers in (
+            ("a", {"instagram": 900}), ("b", {}), ("c", {"instagram": 12000}), ("d", {"instagram": 0, "youtube": 5}))] + [{"company": "e"}]
+        order = lambda **view: "".join(c["company"] for c in cf.select_companies(rows, **view))  # noqa: E731
+        self.assertEqual(order(sort="instagram", descending=True), "cadbe")  # as numbers, and zero is a number
+        self.assertEqual(order(sort="instagram"), "dacbe")
+        self.assertEqual(order(sort="youtube"), "dabce")
+
     def test_sort_and_filter(self):
         self.assertEqual(self.names(), "Abc")
         self.assertEqual(self.names(descending=True), "cbA")
@@ -232,10 +250,18 @@ class Exporting(unittest.TestCase):
         for cell in ("Acme", "", "a=b"):
             self.assertEqual(cf.safe_cell(cell), cell)
         handle = io.StringIO(newline="")
-        cf.write_csv(handle, self.ROWS[:1])
+        site = {"state": "open", "made": "Wix", "analytics": True, "pixel": False, "phones": True, "warning": True}
+        checked = {**self.ROWS[0], "email": "b@b.in", "links": {"instagram": "https://www.instagram.com/b/", "x": "https://x.com/b"},
+                   "followers": {"instagram": 1200}, "site": site}
+        cf.write_csv(handle, [*self.ROWS[:1], checked, {**self.ROWS[1], "site": {"state": "gone"}}])
         self.assertEqual(list(csv.reader(io.StringIO(handle.getvalue()))), [
-            ["Company", "Website", "Phone", "Type", "City", "Address"],
-            ["b", "https://b.in/", "'+2", "Software", "Delhi, Noida", 'Say "hi", road']])
+            ["Company", "Website", "Phone", "Email", "Type", "City", "Address", "Instagram", "Instagram followers", "Facebook", "YouTube",
+             "YouTube subscribers", "LinkedIn", "X", "TikTok", "Website check", "Made with", "Google Analytics", "Facebook pixel",
+             "Made for phones"],
+            ["b", "https://b.in/", "'+2", "", "Software", "Delhi, Noida", 'Say "hi", road', *[""] * 13],
+            ["b", "https://b.in/", "'+2", "b@b.in", "Software", "Delhi, Noida", 'Say "hi", road', "https://www.instagram.com/b/", "1200",
+             "", "", "", "", "https://x.com/b", "", "Works, Security warning", "Wix", "yes", "no", "yes"],
+            ["A", "https://A.in/", "", "", "Software, Digital Marketing", "Noida", 'Say "hi", road', *[""] * 8, "No longer exists", *[""] * 4]])
 
     def test_csv_without_websites(self):
         row = {"company": "Rani & Co", "website": "", "domain": "", "phone": "+2", "types": ["Salons"], "cities": ["Noida"],
@@ -243,12 +269,23 @@ class Exporting(unittest.TestCase):
         handle = io.StringIO(newline="")
         cf.write_csv(handle, [row], without_website=True)
         self.assertEqual(list(csv.reader(io.StringIO(handle.getvalue()))), [
-            ["Company", "Phone", "Type", "City", "Address", "Other page", "Look up on Google"],
-            ["Rani & Co", "'+2", "Salons", "Noida", "1 Road, Noida, 201301", "https://facebook.com/1",
+            ["Company", "Phone", "Email", "Type", "City", "Address", "Instagram", "Instagram followers", "Facebook", "YouTube",
+             "YouTube subscribers", "LinkedIn", "X", "TikTok", "Other page", "Look up on Google"],
+            ["Rani & Co", "'+2", "", "Salons", "Noida", "1 Road, Noida, 201301", *[""] * 8, "https://facebook.com/1",
              "https://www.google.com/maps/search/?api=1&query=Rani+%26+Co%2C+Noida+201301"]])
         self.assertTrue(cf.google_link({**row, "address": "Shop 8, Noida, UP 201304, Noida"}).endswith("Noida+201304"))
         self.assertTrue(cf.google_link({**row, "address": "Noida"}).endswith("%2C+Noida"))
         self.assertTrue(cf.google_link({**row, "near": "Irving 75039"}).endswith("%2C+Irving+75039"))
+
+
+class Memory(unittest.TestCase):
+    def test_threads_fit_into_the_memory_limit(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(cf.os, "cpu_count", return_value=64):
+            for limit, threads in ((256, 2), (1024, 8), (16384, 64)):
+                with mock.patch.object(cf, "MEMORY_MB", limit):
+                    con = cf.connect(Path(folder))
+                    self.assertEqual(con.execute("SELECT current_setting('threads')").fetchone(), (threads,))
+                    con.close()
 
 
 class Searching(unittest.TestCase):
@@ -257,16 +294,16 @@ class Searching(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.data = Path(cls.tmp.name)
         rows = [
-            place(1, "Alpha Software", "https://alpha.com", conf=0.5, phone=None),
-            place(2, "Alpha Software Pvt Ltd", "http://www.alpha.com/noida", conf=0.8),
-            place(3, "Alpha Digital", "https://alpha.com", "marketing_agency", conf=0.4),
+            place(1, "Alpha Software", "https://alpha.com", conf=0.5, phone=None, email="Info@Alpha.com", social="https://facebook.com/123456789"),
+            place(2, "Alpha Software Pvt Ltd", "http://www.alpha.com/noida", conf=0.8, email="alpha@gmail.com"),
+            place(3, "Alpha Digital", "https://alpha.com", "marketing_agency", conf=0.3, email="sales@alpha.com", social="https://twitter.com/alpha"),
             place(4, "Only Facebook", "https://facebook.com/x"),
             place(5, "Code Training Institute", "https://codett.com"),
             place(6, "Some School", "https://someschool.in", "specialty_school"),
             place(7, "Weak Record", "https://weak.com", conf=0.05),
             place(8, "Out Of Town", "https://out.com", locality="Sonipat"),
             place(9, "Delhi Soft", "https://delhisoft.com", locality="New Delhi"),
-            place(10, "Beta Infotech", "https://beta.in", None),
+            place(10, "Beta Infotech", "https://beta.in", None, email="beta@gamil.com"),
             place(11, "School ERP Software", "https://erp.in"),
             place(12, "Laptop Repair Software", "https://fix.in"),
             place(13, "=HYPERLINK(1)", "https://formula.in"),
@@ -287,6 +324,9 @@ class Searching(unittest.TestCase):
         alpha = result["companies"][1]
         self.assertEqual(alpha["company"], "Alpha Software Pvt Ltd")
         self.assertEqual(alpha["types"], ["Software", "Digital Marketing"])
+        self.assertEqual(alpha["email"], "info@alpha.com")  # its own domain before gmail, and the surer place first
+        self.assertEqual(alpha["links"], {"facebook": "https://www.facebook.com/123456789", "x": "https://x.com/alpha"})
+        self.assertEqual((result["companies"][2]["email"], result["companies"][2]["links"]), ("", {}))  # misspelt
 
     def test_no_results_is_empty_not_invented(self):
         result = cf.search(self.data, ["noida"], ["solar"])
@@ -438,12 +478,13 @@ class Downloading(unittest.TestCase):
             patch.start()
             self.addCleanup(patch.stop)
 
-    def release(self, name, lon, lat, status=True):
+    def release(self, name, lon, lat, status=True, emails=True):
         """Write one data file with all the rows at one spot."""
         con = cf.connect(self.data)
         con.execute("CREATE TABLE rows AS SELECT unnest(?::VARCHAR[]) AS n, unnest(?::VARCHAR[]) AS c, unnest(?::VARCHAR[]) AS r, "
                     "unnest(?::VARCHAR[]) AS o", [list(column) for column in zip(*self.ROWS)])
         con.execute(f"""COPY (SELECT n AS id, {{'primary': n}} AS names, ['https://a.com'] AS websites, NULL::VARCHAR[] AS socials,
+                {"['a@a.com'] AS emails," if emails else ""}
                 NULL::VARCHAR[] AS phones, [{{'freeform': '1 Road', 'locality': 'Town', 'region': r, 'postcode': '1', 'country': c}}] AS addresses,
                 {{'primary': 'bank', 'hierarchy': ['services_and_business', 'bank']}} AS taxonomy, 'bank' AS basic_category, 0.9 AS confidence,
                 {{'xmin': {lon}::FLOAT, 'xmax': {lon}::FLOAT, 'ymin': {lat}::FLOAT, 'ymax': {lat}::FLOAT}} AS bbox
@@ -485,6 +526,12 @@ class Downloading(unittest.TestCase):
         cf.download_city(self.data, "delhi", "2026-01-01.0", cf.data_files(self.data, "2026-01-01.0"))
         self.assertEqual(len(self.names("delhi")), len(self.ROWS))
 
+    def test_emails_are_saved_when_the_release_has_them(self):
+        for release, emails in (("2026-01-01.0", True), ("2026-02-01.0", False)):
+            self.release(f"{release}-a", 77.2, 28.6, emails=emails, status=emails)
+            cf.download_city(self.data, "delhi", release, cf.data_files(self.data, release))
+            self.assertTrue(all((c["email"] == "a@a.com") == emails for c in cf.search(self.data, ["delhi"], ["all"])["companies"]))
+
 
 class WithoutWebsite(unittest.TestCase):
     @classmethod
@@ -496,11 +543,11 @@ class WithoutWebsite(unittest.TestCase):
             return place(i, name, site, "beauty_salon", phone=phone, **more)
 
         save_city(cls.data, "noida", [
-            salon(1, "Rani Salon", phone="+91 98110 00001"),
-            salon(2, "RANI SALON Pvt. Ltd.", social="https://www.facebook.com/1"),   # listed twice: same name and postcode
+            salon(1, "Rani Salon", phone="+91 98110 00001", social="https://justdial.com/rani"),
+            salon(2, "RANI SALON Pvt. Ltd.", social="https://www.facebook.com/123456789", email="rani@gmail.com"),  # listed twice: same name and postcode
             salon(3, "Rani Beauty", phone="098110 00001"),                          # listed twice: same phone number
             salon(4, "Rani Salon", postcode="201304"),                              # another one elsewhere
-            salon(5, "Only Instagram", "https://instagram.com/x", "+919811000005"),
+            salon(5, "Only Instagram", "https://instagram.com/Only_Insta", "+919811000005"),
             salon(6, "Has Website", "https://has.in", "+919811000006"),
             salon(7, "Has Website", phone="+919811000007", postcode="201304"),      # website known from number 6
             salon(8, "New Name", phone="+919811000006"),                            # the same, by phone number
@@ -524,9 +571,10 @@ class WithoutWebsite(unittest.TestCase):
         result = cf.search(self.data, ["noida"], ["salons"], without_website=True)
         roses = [c for c in result["companies"] if c["company"].startswith("Hotel Rose")]
         others = [c for c in result["companies"] if c not in roses]
-        self.assertEqual([(c["company"], c["phone"], c["page"]) for c in others], [
-            ("Only Instagram", "+919811000005", "https://instagram.com/x"),
-            ("Rani Salon", "+91 98110 00001", "https://www.facebook.com/1"), ("Rani Salon", "", "")])
+        self.assertEqual([(c["company"], c["phone"], c["email"], c["links"], c["page"]) for c in others], [
+            ("Only Instagram", "+919811000005", "", {"instagram": "https://www.instagram.com/only_insta/"}, ""),
+            ("Rani Salon", "+91 98110 00001", "rani@gmail.com", {"facebook": "https://www.facebook.com/123456789"}, "https://justdial.com/rani"),
+            ("Rani Salon", "", "", {}, "")])
         self.assertEqual((len(roses), {c["phone"] for c in roses}), (12, {""}))
         self.assertEqual(result["summary"], "Salons | Noida | no website")
 

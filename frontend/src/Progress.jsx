@@ -1,8 +1,11 @@
-/** The progress panel. Only the message is needed; the rest comes from the server while a search runs. */
-export default function Progress({ message, stage, percent, elapsed, cities }) {
+/** The progress panel. Only the message is needed; the rest comes from the server while a search or a check runs. */
+export default function Progress({ message, stage, percent, elapsed, cities, done, total }) {
   const downloading = stage === 'download';
+  const counting = stage === 'check' && total > 0;
+  const share = downloading ? percent : counting ? (100 * done) / total : 0;
   const details = [
     downloading && `${percent}%`,
+    counting && `${done} of ${total}`,
     elapsed !== undefined && `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, '0')}`,
   ].filter(Boolean);
   return (
@@ -12,7 +15,7 @@ export default function Progress({ message, stage, percent, elapsed, cities }) {
         <span id="progress-text" aria-live="polite">{message}</span>
         {details.map((detail) => ` · ${detail}`)}
       </p>
-      <progress max="100" value={downloading && percent > 0 ? percent : undefined} aria-labelledby="progress-text" />
+      <progress max="100" value={share > 0 ? share : undefined} aria-labelledby="progress-text" />
       {downloading && (
         <>
           <ul className="progress-cities">
