@@ -1,0 +1,899 @@
+{
+ "_comment": "bbox = [west, south, east, north] in degrees. To add a city, copy an entry; the next search downloads it. 'outside' lists towns that fall inside a city's box but are not part of it.",
+ "cities": {
+  "delhi": {
+   "name": "Delhi",
+   "aliases": [
+    "new delhi",
+    "south delhi",
+    "north delhi",
+    "east delhi",
+    "west delhi",
+    "central delhi",
+    "south west delhi",
+    "north west delhi",
+    "north east delhi",
+    "dwarka",
+    "rohini"
+   ],
+   "bbox": [
+    76.838,
+    28.404,
+    77.346,
+    28.884
+   ],
+   "state": "IN.07",
+   "size": 2589333,
+   "places": 270046
+  },
+  "noida": {
+   "name": "Noida",
+   "aliases": [],
+   "bbox": [
+    77.29,
+    28.4,
+    77.51,
+    28.64
+   ],
+   "state": "IN.36",
+   "size": 148303,
+   "places": 74833
+  },
+  "greater-noida": {
+   "name": "Greater Noida",
+   "aliases": [
+    "gr noida",
+    "greater noida west",
+    "noida extension"
+   ],
+   "bbox": [
+    77.38,
+    28.35,
+    77.65,
+    28.65
+   ],
+   "state": "IN.36",
+   "size": 36512,
+   "places": 4536
+  },
+  "gurugram": {
+   "name": "Gurugram",
+   "aliases": [
+    "gurgaon",
+    "manesar"
+   ],
+   "bbox": [
+    76.83,
+    28.3,
+    77.17,
+    28.54
+   ],
+   "state": "IN.10",
+   "size": 172693,
+   "places": 33641
+  },
+  "ghaziabad": {
+   "name": "Ghaziabad",
+   "aliases": [
+    "indirapuram",
+    "vaishali ghaziabad"
+   ],
+   "bbox": [
+    77.3,
+    28.6,
+    77.62,
+    28.8
+   ],
+   "state": "IN.36",
+   "size": 250897,
+   "places": 52493
+  },
+  "faridabad": {
+   "name": "Faridabad",
+   "aliases": [
+    "ballabgarh",
+    "ballabhgarh"
+   ],
+   "bbox": [
+    77.22,
+    28.25,
+    77.5,
+    28.51
+   ],
+   "state": "IN.10",
+   "size": 244634,
+   "places": 42322
+  },
+  "mumbai": {
+   "name": "Mumbai",
+   "aliases": [
+    "bombay"
+   ],
+   "bbox": [
+    72.77,
+    18.89,
+    72.99,
+    19.28
+   ],
+   "state": "IN.16",
+   "size": 1551027,
+   "places": 189546
+  },
+  "navi-mumbai": {
+   "name": "Navi Mumbai",
+   "aliases": [
+    "new mumbai"
+   ],
+   "bbox": [
+    72.97,
+    18.96,
+    73.15,
+    19.2
+   ],
+   "state": "IN.16",
+   "size": 502419,
+   "places": 97087
+  },
+  "thane": {
+   "name": "Thane",
+   "aliases": [],
+   "bbox": [
+    72.92,
+    19.15,
+    73.1,
+    19.3
+   ],
+   "state": "IN.16",
+   "size": 499491,
+   "places": 135483
+  },
+  "pune": {
+   "name": "Pune",
+   "aliases": [
+    "poona",
+    "pimpri chinchwad",
+    "pimpri"
+   ],
+   "bbox": [
+    73.7,
+    18.4,
+    74.02,
+    18.68
+   ],
+   "state": "IN.16",
+   "size": 477535,
+   "places": 72985
+  },
+  "bengaluru": {
+   "name": "Bengaluru",
+   "aliases": [
+    "bangalore",
+    "bengalore"
+   ],
+   "bbox": [
+    77.46,
+    12.83,
+    77.79,
+    13.15
+   ],
+   "state": "IN.19",
+   "size": 1089172,
+   "places": 139638
+  },
+  "hyderabad": {
+   "name": "Hyderabad",
+   "aliases": [
+    "secunderabad"
+   ],
+   "bbox": [
+    78.23,
+    17.28,
+    78.63,
+    17.57
+   ],
+   "state": "IN.40",
+   "size": 860232,
+   "places": 105816
+  },
+  "chennai": {
+   "name": "Chennai",
+   "aliases": [
+    "madras"
+   ],
+   "bbox": [
+    80.1,
+    12.83,
+    80.34,
+    13.24
+   ],
+   "state": "IN.25",
+   "size": 609689,
+   "places": 79409
+  },
+  "kolkata": {
+   "name": "Kolkata",
+   "aliases": [
+    "calcutta"
+   ],
+   "bbox": [
+    88.24,
+    22.43,
+    88.47,
+    22.64
+   ],
+   "state": "IN.28",
+   "size": 756869,
+   "places": 123689
+  },
+  "ahmedabad": {
+   "name": "Ahmedabad",
+   "aliases": [
+    "amdavad"
+   ],
+   "bbox": [
+    72.45,
+    22.92,
+    72.71,
+    23.14
+   ],
+   "state": "IN.09",
+   "size": 625532,
+   "places": 61546
+  },
+  "surat": {
+   "name": "Surat",
+   "aliases": [],
+   "bbox": [
+    72.73,
+    21.09,
+    72.95,
+    21.28
+   ],
+   "state": "IN.09",
+   "size": 216692,
+   "places": 10227
+  },
+  "vadodara": {
+   "name": "Vadodara",
+   "aliases": [
+    "baroda"
+   ],
+   "bbox": [
+    73.1,
+    22.22,
+    73.29,
+    22.39
+   ],
+   "state": "IN.09",
+   "size": 153235,
+   "places": 12886
+  },
+  "rajkot": {
+   "name": "Rajkot",
+   "aliases": [],
+   "bbox": [
+    70.71,
+    22.21,
+    70.88,
+    22.37
+   ],
+   "state": "IN.09",
+   "size": 68079,
+   "places": 3333
+  },
+  "jaipur": {
+   "name": "Jaipur",
+   "aliases": [],
+   "bbox": [
+    75.68,
+    26.75,
+    75.93,
+    27.02
+   ],
+   "state": "IN.24",
+   "size": 208402,
+   "places": 14258
+  },
+  "jodhpur": {
+   "name": "Jodhpur",
+   "aliases": [],
+   "bbox": [
+    72.94,
+    26.19,
+    73.11,
+    26.36
+   ],
+   "state": "IN.24",
+   "size": 96850,
+   "places": 8881
+  },
+  "udaipur": {
+   "name": "Udaipur",
+   "aliases": [],
+   "bbox": [
+    73.63,
+    24.52,
+    73.77,
+    24.65
+   ],
+   "state": "IN.24",
+   "size": 63146,
+   "places": 8839
+  },
+  "kota": {
+   "name": "Kota",
+   "aliases": [],
+   "bbox": [
+    75.78,
+    25.09,
+    75.92,
+    25.23
+   ],
+   "state": "IN.24",
+   "size": 92704,
+   "places": 8580
+  },
+  "lucknow": {
+   "name": "Lucknow",
+   "aliases": [],
+   "bbox": [
+    80.83,
+    26.75,
+    81.08,
+    26.97
+   ],
+   "state": "IN.36",
+   "size": 277300,
+   "places": 31106
+  },
+  "kanpur": {
+   "name": "Kanpur",
+   "aliases": [],
+   "bbox": [
+    80.2,
+    26.37,
+    80.43,
+    26.54
+   ],
+   "state": "IN.36",
+   "size": 216187,
+   "places": 16554
+  },
+  "agra": {
+   "name": "Agra",
+   "aliases": [],
+   "bbox": [
+    77.91,
+    27.12,
+    78.11,
+    27.25
+   ],
+   "state": "IN.36",
+   "size": 82078,
+   "places": 4711
+  },
+  "varanasi": {
+   "name": "Varanasi",
+   "aliases": [
+    "banaras",
+    "benares"
+   ],
+   "bbox": [
+    82.92,
+    25.24,
+    83.06,
+    25.39
+   ],
+   "state": "IN.36",
+   "size": 104688,
+   "places": 9412
+  },
+  "prayagraj": {
+   "name": "Prayagraj",
+   "aliases": [
+    "allahabad"
+   ],
+   "bbox": [
+    81.74,
+    25.38,
+    81.92,
+    25.53
+   ],
+   "state": "IN.36",
+   "size": 68425,
+   "places": 4362
+  },
+  "meerut": {
+   "name": "Meerut",
+   "aliases": [],
+   "bbox": [
+    77.64,
+    28.92,
+    77.78,
+    29.06
+   ],
+   "state": "IN.36",
+   "size": 86368,
+   "places": 6098
+  },
+  "chandigarh": {
+   "name": "Chandigarh",
+   "aliases": [],
+   "bbox": [
+    76.705,
+    30.665,
+    76.849,
+    30.795
+   ],
+   "state": "IN.05",
+   "size": 150870,
+   "places": 23451
+  },
+  "mohali": {
+   "name": "Mohali",
+   "aliases": [
+    "sahibzada ajit singh nagar",
+    "sas nagar"
+   ],
+   "bbox": [
+    76.64,
+    30.64,
+    76.79,
+    30.79
+   ],
+   "state": "IN.23",
+   "size": 57044,
+   "places": 19501
+  },
+  "panchkula": {
+   "name": "Panchkula",
+   "aliases": [],
+   "bbox": [
+    76.82,
+    30.65,
+    76.93,
+    30.75
+   ],
+   "state": "IN.10",
+   "size": 60404,
+   "places": 17263
+  },
+  "ludhiana": {
+   "name": "Ludhiana",
+   "aliases": [],
+   "bbox": [
+    75.76,
+    30.83,
+    75.95,
+    30.97
+   ],
+   "state": "IN.23",
+   "size": 107865,
+   "places": 7187
+  },
+  "amritsar": {
+   "name": "Amritsar",
+   "aliases": [],
+   "bbox": [
+    74.8,
+    31.57,
+    74.95,
+    31.7
+   ],
+   "state": "IN.23",
+   "size": 94334,
+   "places": 7677
+  },
+  "jalandhar": {
+   "name": "Jalandhar",
+   "aliases": [],
+   "bbox": [
+    75.51,
+    31.27,
+    75.65,
+    31.38
+   ],
+   "state": "IN.23",
+   "size": 76706,
+   "places": 6771
+  },
+  "dehradun": {
+   "name": "Dehradun",
+   "aliases": [
+    "dehra dun"
+   ],
+   "bbox": [
+    77.92,
+    30.25,
+    78.12,
+    30.42
+   ],
+   "state": "IN.39",
+   "size": 62178,
+   "places": 7405
+  },
+  "indore": {
+   "name": "Indore",
+   "aliases": [],
+   "bbox": [
+    75.78,
+    22.62,
+    75.97,
+    22.82
+   ],
+   "state": "IN.35",
+   "size": 185664,
+   "places": 17284
+  },
+  "bhopal": {
+   "name": "Bhopal",
+   "aliases": [],
+   "bbox": [
+    77.31,
+    23.15,
+    77.55,
+    23.34
+   ],
+   "state": "IN.35",
+   "size": 117923,
+   "places": 7733
+  },
+  "gwalior": {
+   "name": "Gwalior",
+   "aliases": [],
+   "bbox": [
+    78.1,
+    26.14,
+    78.28,
+    26.3
+   ],
+   "state": "IN.35",
+   "size": 83646,
+   "places": 6636
+  },
+  "nagpur": {
+   "name": "Nagpur",
+   "aliases": [],
+   "bbox": [
+    78.98,
+    21.05,
+    79.19,
+    21.23
+   ],
+   "state": "IN.16",
+   "size": 174048,
+   "places": 12592
+  },
+  "nashik": {
+   "name": "Nashik",
+   "aliases": [
+    "nasik"
+   ],
+   "bbox": [
+    73.7,
+    19.92,
+    73.88,
+    20.06
+   ],
+   "state": "IN.16",
+   "size": 108525,
+   "places": 7926
+  },
+  "sambhajinagar": {
+   "name": "Chhatrapati Sambhajinagar",
+   "aliases": [
+    "aurangabad",
+    "sambhajinagar"
+   ],
+   "bbox": [
+    75.26,
+    19.83,
+    75.42,
+    19.94
+   ],
+   "state": "IN.16",
+   "size": 101485,
+   "places": 8764
+  },
+  "patna": {
+   "name": "Patna",
+   "aliases": [],
+   "bbox": [
+    85.01,
+    25.54,
+    85.27,
+    25.66
+   ],
+   "state": "IN.34",
+   "size": 190996,
+   "places": 21659
+  },
+  "ranchi": {
+   "name": "Ranchi",
+   "aliases": [],
+   "bbox": [
+    85.25,
+    23.29,
+    85.42,
+    23.44
+   ],
+   "state": "IN.38",
+   "size": 93272,
+   "places": 7765
+  },
+  "bhubaneswar": {
+   "name": "Bhubaneswar",
+   "aliases": [
+    "bhubaneshwar"
+   ],
+   "bbox": [
+    85.74,
+    20.22,
+    85.9,
+    20.38
+   ],
+   "state": "IN.21",
+   "size": 67748,
+   "places": 5184
+  },
+  "guwahati": {
+   "name": "Guwahati",
+   "aliases": [
+    "gauhati"
+   ],
+   "bbox": [
+    91.58,
+    26.08,
+    91.87,
+    26.22
+   ],
+   "state": "IN.03",
+   "size": 81668,
+   "places": 6931
+  },
+  "raipur": {
+   "name": "Raipur",
+   "aliases": [],
+   "bbox": [
+    81.57,
+    21.18,
+    81.72,
+    21.32
+   ],
+   "state": "IN.37",
+   "size": 68251,
+   "places": 4535
+  },
+  "kochi": {
+   "name": "Kochi",
+   "aliases": [
+    "cochin",
+    "ernakulam"
+   ],
+   "bbox": [
+    76.23,
+    9.89,
+    76.4,
+    10.1
+   ],
+   "state": "IN.13",
+   "size": 76556,
+   "places": 9251
+  },
+  "thiruvananthapuram": {
+   "name": "Thiruvananthapuram",
+   "aliases": [
+    "trivandrum"
+   ],
+   "bbox": [
+    76.87,
+    8.43,
+    77.01,
+    8.59
+   ],
+   "state": "IN.13",
+   "size": 84600,
+   "places": 9079
+  },
+  "kozhikode": {
+   "name": "Kozhikode",
+   "aliases": [
+    "calicut"
+   ],
+   "bbox": [
+    75.74,
+    11.2,
+    75.86,
+    11.34
+   ],
+   "state": "IN.13",
+   "size": 63889,
+   "places": 7416
+  },
+  "coimbatore": {
+   "name": "Coimbatore",
+   "aliases": [],
+   "bbox": [
+    76.9,
+    10.94,
+    77.07,
+    11.09
+   ],
+   "state": "IN.25",
+   "size": 201641,
+   "places": 19027
+  },
+  "madurai": {
+   "name": "Madurai",
+   "aliases": [],
+   "bbox": [
+    78.06,
+    9.87,
+    78.19,
+    9.98
+   ],
+   "state": "IN.25",
+   "size": 124212,
+   "places": 10527
+  },
+  "mysuru": {
+   "name": "Mysuru",
+   "aliases": [
+    "mysore"
+   ],
+   "bbox": [
+    76.58,
+    12.25,
+    76.72,
+    12.38
+   ],
+   "state": "IN.19",
+   "size": 78505,
+   "places": 6695
+  },
+  "mangaluru": {
+   "name": "Mangaluru",
+   "aliases": [
+    "mangalore"
+   ],
+   "bbox": [
+    74.8,
+    12.83,
+    74.91,
+    12.95
+   ],
+   "state": "IN.19",
+   "size": 29134,
+   "places": 1699
+  },
+  "visakhapatnam": {
+   "name": "Visakhapatnam",
+   "aliases": [
+    "vizag"
+   ],
+   "bbox": [
+    83.16,
+    17.64,
+    83.39,
+    17.82
+   ],
+   "state": "IN.02",
+   "size": 93778,
+   "places": 8272
+  },
+  "vijayawada": {
+   "name": "Vijayawada",
+   "aliases": [],
+   "bbox": [
+    80.57,
+    16.46,
+    80.72,
+    16.56
+   ],
+   "state": "IN.02",
+   "size": 101674,
+   "places": 9042
+  },
+  "goa": {
+   "name": "Goa",
+   "aliases": [
+    "panaji",
+    "panjim",
+    "margao",
+    "mapusa",
+    "vasco da gama"
+   ],
+   "bbox": [
+    73.676,
+    14.753,
+    74.336,
+    15.801
+   ],
+   "state": "IN.33",
+   "size": 21537,
+   "places": 4616
+  }
+ },
+ "groups": {
+  "delhi-ncr": {
+   "name": "Delhi NCR",
+   "aliases": [
+    "ncr",
+    "ncr delhi",
+    "delhi and ncr",
+    "new delhi ncr",
+    "delhi ncr region",
+    "national capital region"
+   ],
+   "cities": [
+    "delhi",
+    "noida",
+    "greater-noida",
+    "gurugram",
+    "ghaziabad",
+    "faridabad"
+   ]
+  },
+  "mumbai-region": {
+   "name": "Mumbai Region",
+   "aliases": [
+    "mmr",
+    "greater mumbai",
+    "mumbai metropolitan region"
+   ],
+   "cities": [
+    "mumbai",
+    "navi-mumbai",
+    "thane"
+   ]
+  },
+  "tricity": {
+   "name": "Chandigarh Tricity",
+   "aliases": [
+    "tricity",
+    "chandigarh tri city"
+   ],
+   "cities": [
+    "chandigarh",
+    "mohali",
+    "panchkula"
+   ]
+  }
+ },
+ "outside": [
+  "bahadurgarh",
+  "sonipat",
+  "sonepat",
+  "kundli",
+  "modinagar",
+  "muradnagar",
+  "loni",
+  "sohna",
+  "sohna sub district",
+  "dadri",
+  "farrukh nagar",
+  "farrukhnagar",
+  "palwal",
+  "jhajjar",
+  "hapur",
+  "pilkhuwa",
+  "baghpat",
+  "khekra",
+  "meerut",
+  "pataudi",
+  "rewari",
+  "bhiwandi",
+  "kalyan",
+  "dombivli",
+  "ulhasnagar",
+  "mira bhayandar",
+  "mira road",
+  "vasai",
+  "virar",
+  "panvel",
+  "zirakpur",
+  "kharar",
+  "howrah",
+  "gandhinagar"
+ ]
+}

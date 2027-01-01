@@ -1,0 +1,2078 @@
+{
+ "_comment": "codes: Overture taxonomy codes (children included). name: also match by company name when the category is missing or generic. weak_codes+weak_name: categories that only count when the name matches too. not_name: names to reject. not_codes: categories to reject. other_words: more words for single Overture categories.",
+ "types": {
+  "all": {
+   "label": "All types",
+   "synonyms": [
+    "all type",
+    "all kind",
+    "all category",
+    "all sort",
+    "any type",
+    "any kind",
+    "any category",
+    "any sort",
+    "every type",
+    "every kind",
+    "every category",
+    "every sort",
+    "any business",
+    "every business",
+    "any company",
+    "every company",
+    "everything"
+   ],
+   "codes": [
+    "shopping",
+    "services_and_business",
+    "food_and_drink",
+    "health_care",
+    "lifestyle_services",
+    "lodging",
+    "travel_and_transportation",
+    "sports_and_recreation",
+    "arts_and_entertainment"
+   ],
+   "not_codes": [
+    "park",
+    "recreational_trail_or_path",
+    "sport_league",
+    "sport_team",
+    "stadium_arena",
+    "museum",
+    "festival_venue",
+    "parking",
+    "airport",
+    "airport_terminal",
+    "airline",
+    "bus_station",
+    "coach_bus",
+    "metro_station",
+    "train_station",
+    "train",
+    "public_transit_facility_or_service",
+    "rail_facility_or_service",
+    "road_structures_and_service",
+    "rest_stop",
+    "atm",
+    "bank_or_credit_union",
+    "bank",
+    "apartment",
+    "condominium",
+    "housing_cooperative",
+    "mobile_home_park",
+    "post_office"
+   ]
+  },
+  "software": {
+   "label": "Software",
+   "synonyms": [
+    "software",
+    "software development",
+    "software developer",
+    "software dev",
+    "software solution",
+    "software house",
+    "app development",
+    "mobile app development",
+    "app developer",
+    "application development",
+    "saas",
+    "tech",
+    "technology",
+    "information technology",
+    "ai software",
+    "erp software"
+   ],
+   "codes": [
+    "software_development",
+    "information_technology_company"
+   ],
+   "name": "software|softwares|infotech|softech|\\bsofts?\\b|web ?(development|developer|solution|tech)|app(lication)?s? (development|developer)|\\bit (solutions?|services?|compan(y|ies)|consult)|\\bsaas\\b|\\berp\\b",
+   "weak_codes": [
+    "it_service_and_computer_repair",
+    "web_designer",
+    "computer_hardware_company"
+   ],
+   "weak_name": "software|softwares|infotech|softech|\\bsofts?\\b|web ?(development|developer|solution|tech)|app(lication)?s? (development|developer)|\\bit (solutions?|services?|compan(y|ies)|consult)|\\bsaas\\b|\\berp\\b|technolog(y|ies)|digital|\\bapps?\\b|cloud|cyber|\\bai\\b|web",
+   "not_name": "repair|laptop|cctv|printer|\\bmobile (shop|store|point|care)|service cent(er|re)|cyber caf|computer (shop|store|sales)"
+  },
+  "it-services": {
+   "label": "IT Services",
+   "synonyms": [
+    "it",
+    "it service",
+    "it company",
+    "it firm",
+    "it consulting",
+    "it consultant",
+    "it solution",
+    "it support",
+    "managed it service",
+    "computer repair"
+   ],
+   "codes": [
+    "it_service_and_computer_repair",
+    "information_technology_company",
+    "it_consultant"
+   ],
+   "name": "\\bit (solutions?|services?|support|compan(y|ies)|consult)"
+  },
+  "digital-marketing": {
+   "label": "Digital Marketing",
+   "synonyms": [
+    "digital marketing",
+    "digital agency",
+    "digital marketing agency",
+    "online marketing",
+    "internet marketing",
+    "seo",
+    "seo service",
+    "search engine optimization",
+    "social media marketing",
+    "social media agency",
+    "smm",
+    "ppc",
+    "performance marketing",
+    "marketing",
+    "marketing agency"
+   ],
+   "codes": [
+    "marketing_agency",
+    "social_media_agency",
+    "internet_marketing_service",
+    "b2b_advertising_and_marketing_service"
+   ],
+   "name": "digital (market|agency|media)|digitalmarket|\\bseo\\b|\\bsem\\b|\\bppc\\b|(internet|online|social media|performance|search engine|content|influencer|e-?mail) market|market(ing|er) agency|branding agency",
+   "weak_codes": [
+    "advertising_agency",
+    "web_designer",
+    "media_agency",
+    "e_commerce_service",
+    "software_development",
+    "information_technology_company",
+    "it_service_and_computer_repair"
+   ],
+   "weak_name": "digital (market|agency|media)|digitalmarket|\\bseo\\b|\\bsem\\b|\\bppc\\b|(internet|online|social media|performance|search engine|content|influencer|e-?mail) market|market(ing|er) agency|branding agency|\\bdigital\\b",
+   "not_name": "signage|sign ?board|flex|hoarding|digital (signature|print|photo|studio|seva|lock)|printing press"
+  },
+  "advertising": {
+   "label": "Advertising",
+   "synonyms": [
+    "advertising",
+    "advertisement",
+    "ad agency",
+    "advertising agency",
+    "advertiser",
+    "branding",
+    "branding agency",
+    "outdoor advertising"
+   ],
+   "codes": [
+    "advertising_agency",
+    "b2b_newspaper_advertising",
+    "media_agency"
+   ],
+   "name": "advertis|\\bad agency"
+  },
+  "web-design": {
+   "label": "Web Design",
+   "synonyms": [
+    "web design",
+    "web designer",
+    "web designing",
+    "website design",
+    "website designer",
+    "website designing",
+    "web development",
+    "web developer",
+    "website development",
+    "website developer"
+   ],
+   "codes": [
+    "web_designer"
+   ],
+   "name": "web ?(site)? ?(design|develop)"
+  },
+  "ecommerce": {
+   "label": "E-commerce",
+   "synonyms": [
+    "e commerce",
+    "ecommerce",
+    "online store service",
+    "online store",
+    "online shop",
+    "online shopping",
+    "e commerce store"
+   ],
+   "codes": [
+    "e_commerce_service"
+   ],
+   "name": "e-?commerce"
+  },
+  "graphic-design": {
+   "label": "Graphic Design",
+   "synonyms": [
+    "graphic design",
+    "graphic designer",
+    "graphic designing",
+    "graphics design"
+   ],
+   "codes": [
+    "graphic_designer"
+   ],
+   "name": "graphic design"
+  },
+  "telecom": {
+   "label": "Telecom",
+   "synonyms": [
+    "telecom",
+    "telecommunication",
+    "internet service provider",
+    "isp",
+    "internet provider"
+   ],
+   "codes": [
+    "telecommunications_company",
+    "telecommunications_service",
+    "internet_service_provider"
+   ],
+   "name": "telecom"
+  },
+  "accounting": {
+   "label": "Accounting",
+   "synonyms": [
+    "accounting",
+    "accountant",
+    "chartered accountant",
+    "ca",
+    "ca firm",
+    "tax consultant",
+    "bookkeeping",
+    "bookkeeper",
+    "cpa",
+    "cpa firm",
+    "tax advisor",
+    "tax adviser",
+    "tax preparer",
+    "tax accountant",
+    "accounting firm",
+    "accountancy",
+    "tax service"
+   ],
+   "codes": [
+    "accountant",
+    "tax_service",
+    "bookkeeper"
+   ],
+   "name": "chartered accountant|\\baccountants?\\b|tax consult"
+  },
+  "legal": {
+   "label": "Law Firms",
+   "synonyms": [
+    "law firm",
+    "law",
+    "lawyer",
+    "legal",
+    "legal service",
+    "advocate",
+    "attorney",
+    "solicitor",
+    "barrister",
+    "notary",
+    "law office",
+    "law practice",
+    "barrister chamber"
+   ],
+   "codes": [
+    "attorney_or_law_firm",
+    "legal_service"
+   ],
+   "name": "law firm|advocates?\\b|law offices?|legal services?"
+  },
+  "consulting": {
+   "label": "Business Consulting",
+   "synonyms": [
+    "consulting",
+    "consultancy",
+    "consultant",
+    "business consulting",
+    "business consultant",
+    "management consulting",
+    "management consultant"
+   ],
+   "codes": [
+    "business_consulting",
+    "b2b_business_management_service",
+    "manufacturing_and_industrial_consultant"
+   ],
+   "name": "business consult|management consult"
+  },
+  "recruitment": {
+   "label": "Recruitment",
+   "synonyms": [
+    "recruitment",
+    "recruitment agency",
+    "recruiter",
+    "staffing",
+    "staffing agency",
+    "placement agency",
+    "placement",
+    "manpower",
+    "employment agency",
+    "job consultancy",
+    "hr",
+    "hr consultancy",
+    "hr consultant",
+    "hr consulting",
+    "hr agency",
+    "hr company",
+    "hr service",
+    "recruiting",
+    "headhunter",
+    "temp agency"
+   ],
+   "codes": [
+    "employment_agency",
+    "b2b_executive_search_consultants"
+   ],
+   "name": "recruit|staffing|manpower|placement"
+  },
+  "real-estate": {
+   "label": "Real Estate",
+   "synonyms": [
+    "real estate",
+    "real estate agent",
+    "property dealer",
+    "property",
+    "realtor",
+    "real estate agency",
+    "builder",
+    "real estate developer",
+    "estate agent",
+    "estate agency",
+    "letting agent",
+    "lettings agent",
+    "realty",
+    "property management",
+    "property developer",
+    "letting agency",
+    "property manager",
+    "realty company",
+    "real estate broker",
+    "real estate brokerage",
+    "real estate company"
+   ],
+   "codes": [
+    "real_estate_service",
+    "real_estate_agent",
+    "commercial_real_estate",
+    "real_estate_investment"
+   ],
+   "name": "real estate|realtors?\\b|realty|propert(y|ies)"
+  },
+  "construction": {
+   "label": "Construction",
+   "synonyms": [
+    "construction",
+    "civil contractor",
+    "contractor",
+    "building contractor",
+    "general contractor",
+    "home builder",
+    "house builder",
+    "building company",
+    "construction firm",
+    "renovation company",
+    "renovation"
+   ],
+   "codes": [
+    "building_or_construction_service"
+   ],
+   "name": "construction|infra(structure|tech)?\\b"
+  },
+  "interior-design": {
+   "label": "Interior Design",
+   "synonyms": [
+    "interior design",
+    "interior designer",
+    "interior decorator",
+    "interior designing",
+    "interior"
+   ],
+   "codes": [
+    "interior_design"
+   ],
+   "name": "interiors?\\b"
+  },
+  "architecture": {
+   "label": "Architects",
+   "synonyms": [
+    "architect",
+    "architecture",
+    "architecture firm"
+   ],
+   "codes": [
+    "architect",
+    "architectural_designer"
+   ],
+   "name": "architects?\\b|architecture"
+  },
+  "manufacturing": {
+   "label": "Manufacturing",
+   "synonyms": [
+    "manufacturing",
+    "manufacturer",
+    "factory",
+    "industrial manufacturer"
+   ],
+   "codes": [
+    "manufacturer"
+   ],
+   "name": "manufactur"
+  },
+  "import-export": {
+   "label": "Import & Export",
+   "synonyms": [
+    "import export",
+    "import and export",
+    "export import",
+    "exporter",
+    "importer",
+    "export house"
+   ],
+   "codes": [
+    "import_export_service",
+    "exporter",
+    "food_and_beverage_exporter"
+   ],
+   "name": "exports?\\b|exim\\b|importers?\\b"
+  },
+  "logistics": {
+   "label": "Logistics",
+   "synonyms": [
+    "logistic",
+    "courier",
+    "freight",
+    "freight forwarder",
+    "transport",
+    "transporter",
+    "cargo",
+    "shipping",
+    "warehousing",
+    "trucking",
+    "trucking company",
+    "haulage",
+    "haulage company",
+    "courier service",
+    "freight company",
+    "delivery company"
+   ],
+   "codes": [
+    "courier_and_delivery_service",
+    "b2b_transportation_and_storage_service",
+    "freight_and_cargo_service",
+    "freight_forwarding_agency",
+    "motor_freight_trucking"
+   ],
+   "name": "logistic|courier|freight|cargo"
+  },
+  "packers-movers": {
+   "label": "Packers & Movers",
+   "synonyms": [
+    "packer and mover",
+    "packer mover",
+    "mover and packer",
+    "moving company",
+    "mover",
+    "removal",
+    "removal company",
+    "house removal",
+    "removalist",
+    "furniture removal",
+    "relocation company",
+    "relocation service"
+   ],
+   "codes": [
+    "mover"
+   ],
+   "name": "packers|movers"
+  },
+  "finance": {
+   "label": "Financial Services",
+   "synonyms": [
+    "finance",
+    "financial",
+    "financial service",
+    "fintech",
+    "investment",
+    "loan",
+    "financial advisor"
+   ],
+   "codes": [
+    "financial_service"
+   ],
+   "name": "financial|finserv|fintech"
+  },
+  "insurance": {
+   "label": "Insurance",
+   "synonyms": [
+    "insurance",
+    "insurance agent",
+    "insurance agency",
+    "insurance broker",
+    "insurance company"
+   ],
+   "codes": [
+    "insurance_agency"
+   ],
+   "name": "insurance"
+  },
+  "travel": {
+   "label": "Travel",
+   "synonyms": [
+    "travel",
+    "travel agency",
+    "travel agent",
+    "tour and travel",
+    "tour operator",
+    "tour",
+    "tour travel"
+   ],
+   "codes": [
+    "travel_service",
+    "travel_agent",
+    "travel_company"
+   ],
+   "name": "travels?\\b|tours?\\b|holidays\\b"
+  },
+  "hotels": {
+   "label": "Hotels",
+   "synonyms": [
+    "hotel",
+    "guest house",
+    "resort",
+    "inn",
+    "hotel and resort",
+    "accommodation"
+   ],
+   "codes": [
+    "hotel",
+    "resort"
+   ]
+  },
+  "restaurants": {
+   "label": "Restaurants",
+   "synonyms": [
+    "restaurant",
+    "eatery",
+    "place to eat"
+   ],
+   "codes": [
+    "restaurant"
+   ]
+  },
+  "cafes": {
+   "label": "Cafes",
+   "synonyms": [
+    "cafe",
+    "coffee shop"
+   ],
+   "codes": [
+    "cafe",
+    "coffee_shop"
+   ]
+  },
+  "hospitals": {
+   "label": "Hospitals",
+   "synonyms": [
+    "hospital",
+    "nursing home"
+   ],
+   "codes": [
+    "hospital"
+   ]
+  },
+  "clinics": {
+   "label": "Clinics",
+   "synonyms": [
+    "clinic",
+    "doctor",
+    "medical clinic",
+    "gp",
+    "family doctor",
+    "general practitioner",
+    "physician",
+    "medical practice",
+    "medical center",
+    "medical centre"
+   ],
+   "codes": [
+    "primary_care_or_general_clinic"
+   ]
+  },
+  "dentists": {
+   "label": "Dentists",
+   "synonyms": [
+    "dentist",
+    "dental",
+    "dental clinic",
+    "dental care"
+   ],
+   "codes": [
+    "dental_clinic",
+    "general_dentistry"
+   ],
+   "name": "dental|dentist"
+  },
+  "pharma": {
+   "label": "Pharmaceutical",
+   "synonyms": [
+    "pharma",
+    "pharmaceutical",
+    "pharma company"
+   ],
+   "codes": [
+    "pharmaceutical_company",
+    "pharmaceutical_products_wholesaler"
+   ],
+   "name": "pharma(ceuticals?)?\\b"
+  },
+  "gyms": {
+   "label": "Gyms",
+   "synonyms": [
+    "gym",
+    "fitness",
+    "fitness center",
+    "fitness centre",
+    "fitness club"
+   ],
+   "codes": [
+    "gym"
+   ]
+  },
+  "salons": {
+   "label": "Salons",
+   "synonyms": [
+    "salon",
+    "beauty salon",
+    "beauty parlour",
+    "beauty parlor",
+    "hair salon",
+    "parlour",
+    "parlor",
+    "unisex salon",
+    "barber",
+    "barber shop",
+    "barbershop",
+    "hairdresser",
+    "hair stylist",
+    "hairstylist",
+    "beautician",
+    "hair and beauty",
+    "nail bar"
+   ],
+   "codes": [
+    "beauty_salon",
+    "hair_salon",
+    "nail_salon",
+    "barber"
+   ]
+  },
+  "event-management": {
+   "label": "Event Management",
+   "synonyms": [
+    "event management",
+    "event planner",
+    "event company",
+    "wedding planner",
+    "event organiser",
+    "event organizer",
+    "party planner",
+    "event planning",
+    "wedding organiser",
+    "wedding organizer"
+   ],
+   "codes": [
+    "party_and_event_planning",
+    "event_or_party_service"
+   ],
+   "name": "event (management|planner|compan)|events\\b|wedding plann"
+  },
+  "photography": {
+   "label": "Photography",
+   "synonyms": [
+    "photography",
+    "photographer",
+    "photo studio",
+    "wedding photographer",
+    "wedding photography"
+   ],
+   "codes": [
+    "photography_service"
+   ],
+   "name": "photograph"
+  },
+  "media-production": {
+   "label": "Media Production",
+   "synonyms": [
+    "media",
+    "media production",
+    "video production",
+    "film production",
+    "production house"
+   ],
+   "codes": [
+    "media_news_company",
+    "video_film_production",
+    "broadcasting_media_production"
+   ],
+   "name": "(film|video|media) production"
+  },
+  "printing": {
+   "label": "Printing",
+   "synonyms": [
+    "printing",
+    "printer service",
+    "printing press",
+    "printing service",
+    "printer",
+    "print shop",
+    "printing shop",
+    "printing company"
+   ],
+   "codes": [
+    "printing_service"
+   ],
+   "name": "printing|printers\\b"
+  },
+  "security": {
+   "label": "Security Services",
+   "synonyms": [
+    "security",
+    "security service",
+    "security agency",
+    "security guard",
+    "security guard company",
+    "guard service"
+   ],
+   "codes": [
+    "security_service"
+   ],
+   "name": "security (services?|agency|solutions?)"
+  },
+  "solar": {
+   "label": "Solar",
+   "synonyms": [
+    "solar",
+    "solar company",
+    "solar panel",
+    "solar energy",
+    "solar installer",
+    "solar panel installer",
+    "solar energy company"
+   ],
+   "codes": [
+    "solar_installation"
+   ],
+   "name": "solar"
+  },
+  "plumbing": {
+   "label": "Plumbing",
+   "synonyms": [
+    "plumbing",
+    "plumber",
+    "plumbing company",
+    "plumbing service",
+    "drain cleaning"
+   ],
+   "codes": [
+    "plumbing"
+   ],
+   "name": "\\bplumb(er|ing)"
+  },
+  "electricians": {
+   "label": "Electricians",
+   "synonyms": [
+    "electrician",
+    "electrical contractor",
+    "electrical company",
+    "electrical service"
+   ],
+   "codes": [
+    "electrician"
+   ],
+   "name": "\\belectrician|electrical contractor"
+  },
+  "cleaning": {
+   "label": "Cleaning Services",
+   "synonyms": [
+    "cleaning",
+    "cleaning service",
+    "cleaner",
+    "housekeeping",
+    "window cleaner",
+    "window cleaning",
+    "carpet cleaner",
+    "carpet cleaning",
+    "house cleaner",
+    "house cleaning",
+    "maid",
+    "maid service",
+    "janitorial service",
+    "janitorial",
+    "office cleaning"
+   ],
+   "codes": [
+    "cleaning_service",
+    "home_cleaning"
+   ],
+   "name": "\\bcleaning service|housekeeping"
+  },
+  "shops": {
+   "label": "Shops",
+   "synonyms": [
+    "shop",
+    "store",
+    "showroom",
+    "retail",
+    "retailer",
+    "retail shop",
+    "shopping"
+   ],
+   "codes": [
+    "shopping"
+   ]
+  },
+  "clothing": {
+   "label": "Clothing Shops",
+   "synonyms": [
+    "clothing",
+    "clothes",
+    "garment",
+    "boutique",
+    "fashion",
+    "apparel",
+    "clothes shop",
+    "garment shop",
+    "clothing store",
+    "clothes store",
+    "fashion store"
+   ],
+   "codes": [
+    "clothing_store",
+    "fashion_boutique"
+   ]
+  },
+  "jewellery": {
+   "label": "Jewellers",
+   "synonyms": [
+    "jeweller",
+    "jeweler",
+    "jewellery",
+    "jewelry",
+    "jewellery shop",
+    "jewellery store",
+    "gold shop"
+   ],
+   "codes": [
+    "jewelry_store"
+   ],
+   "name": "\\bjewell?ers?\\b"
+  },
+  "pharmacies": {
+   "label": "Pharmacies",
+   "synonyms": [
+    "pharmacy",
+    "chemist",
+    "medical store",
+    "medical shop",
+    "medicine shop",
+    "drug store",
+    "medico",
+    "drugstore"
+   ],
+   "codes": [
+    "pharmacy",
+    "pharmacy_and_drug_store"
+   ],
+   "name": "\\b(chemists?|medicos|pharmacy)\\b"
+  },
+  "grocery": {
+   "label": "Grocery Shops",
+   "synonyms": [
+    "grocery",
+    "grocer",
+    "grocery shop",
+    "kirana",
+    "kirana shop",
+    "kirana store",
+    "general store",
+    "provision store",
+    "supermarket"
+   ],
+   "codes": [
+    "grocery_store",
+    "greengrocer",
+    "convenience_store",
+    "wholesale_grocer"
+   ],
+   "name": "kirana|provision store|general store"
+  },
+  "bakeries": {
+   "label": "Bakeries & Sweets",
+   "synonyms": [
+    "bakery",
+    "cake shop",
+    "sweet",
+    "sweet shop",
+    "mithai",
+    "mithai shop",
+    "confectionery"
+   ],
+   "codes": [
+    "bakery",
+    "dessert_shop",
+    "candy_store"
+   ]
+  },
+  "furniture": {
+   "label": "Furniture Shops",
+   "synonyms": [
+    "furniture",
+    "furniture shop",
+    "furniture showroom",
+    "furniture store"
+   ],
+   "codes": [
+    "furniture_store"
+   ]
+  },
+  "electronics": {
+   "label": "Electronics Shops",
+   "synonyms": [
+    "electronics",
+    "electronic",
+    "electronics shop",
+    "appliance store",
+    "appliance shop"
+   ],
+   "codes": [
+    "electronics_store",
+    "appliance_store"
+   ]
+  },
+  "mobile-shops": {
+   "label": "Mobile Shops",
+   "synonyms": [
+    "mobile shop",
+    "mobile store",
+    "mobile phone shop",
+    "phone shop",
+    "mobile showroom",
+    "mobile repair",
+    "cell phone store",
+    "cell phone shop",
+    "cell phone repair",
+    "phone repair",
+    "phone store",
+    "mobile phone store"
+   ],
+   "codes": [
+    "mobile_phone_store",
+    "mobile_phone_repair",
+    "mobile_phone_accessory_store"
+   ]
+  },
+  "hardware": {
+   "label": "Hardware Shops",
+   "synonyms": [
+    "hardware shop",
+    "hardware store",
+    "paint shop",
+    "sanitary shop",
+    "sanitary store"
+   ],
+   "codes": [
+    "hardware_store",
+    "paint_store"
+   ]
+  },
+  "opticians": {
+   "label": "Opticians",
+   "synonyms": [
+    "optician",
+    "optical",
+    "optical shop",
+    "optical store",
+    "eyewear",
+    "spectacle shop",
+    "glasses shop",
+    "glasses store",
+    "reading glasses",
+    "optometrist",
+    "spectacle"
+   ],
+   "codes": [
+    "eyewear_store",
+    "optometry"
+   ],
+   "name": "\\bopticals?\\b|\\bopticians?\\b"
+  },
+  "car-repair": {
+   "label": "Car & Bike Repair",
+   "synonyms": [
+    "garage",
+    "mechanic",
+    "car repair",
+    "car service",
+    "car service center",
+    "car service centre",
+    "car mechanic",
+    "auto repair",
+    "bike repair",
+    "bike service",
+    "bike mechanic",
+    "tyre shop",
+    "car garage",
+    "bike garage",
+    "auto garage",
+    "car workshop",
+    "auto workshop",
+    "motor garage",
+    "auto shop",
+    "body shop",
+    "auto body shop",
+    "car body shop",
+    "panel beater",
+    "auto mechanic",
+    "tire shop",
+    "tyre repair",
+    "car servicing",
+    "mot"
+   ],
+   "codes": [
+    "automotive_repair",
+    "automotive_service",
+    "motorcycle_repair",
+    "tire_dealer_and_repair",
+    "auto_electrical_repair"
+   ]
+  },
+  "car-dealers": {
+   "label": "Car & Bike Dealers",
+   "synonyms": [
+    "car dealer",
+    "car showroom",
+    "used car",
+    "used car dealer",
+    "auto dealer",
+    "bike showroom",
+    "bike dealer",
+    "two wheeler dealer",
+    "car dealership",
+    "auto dealership",
+    "dealership",
+    "used car dealership",
+    "motorcycle dealer",
+    "motorbike dealer",
+    "car seller"
+   ],
+   "codes": [
+    "auto_dealer",
+    "motorcycle_dealer",
+    "used_auto_dealer"
+   ]
+  },
+  "caterers": {
+   "label": "Caterers",
+   "synonyms": [
+    "caterer",
+    "catering",
+    "catering service",
+    "tiffin",
+    "tiffin service"
+   ],
+   "codes": [
+    "caterer"
+   ],
+   "name": "\\bcater(ers?|ing)\\b|tiffin"
+  },
+  "banquet-halls": {
+   "label": "Banquet Halls",
+   "synonyms": [
+    "banquet",
+    "banquet hall",
+    "marriage hall",
+    "marriage garden",
+    "wedding hall",
+    "wedding venue",
+    "party hall",
+    "wedding venues",
+    "event venue",
+    "event space"
+   ],
+   "codes": [
+    "event_venue"
+   ],
+   "name": "banquet|(marriage|party|wedding) (hall|garden|lawn)"
+  },
+  "labs": {
+   "label": "Diagnostic Labs",
+   "synonyms": [
+    "diagnostic",
+    "diagnostic lab",
+    "diagnostic center",
+    "diagnostic centre",
+    "pathology",
+    "pathology lab",
+    "path lab",
+    "blood test"
+   ],
+   "codes": [
+    "diagnostics_imaging_or_lab_service"
+   ],
+   "name": "diagnostics?\\b|path(ology)? ?labs?\\b"
+  },
+  "pg-hostels": {
+   "label": "PG & Hostels",
+   "synonyms": [
+    "pg",
+    "paying guest",
+    "hostel",
+    "pg hostel"
+   ],
+   "codes": [
+    "hostel"
+   ],
+   "name": "\\bpg\\b|paying guest|\\bhostels?\\b"
+  },
+  "vets": {
+   "label": "Vets",
+   "synonyms": [
+    "vet",
+    "veterinarian",
+    "veterinary",
+    "veterinary clinic",
+    "vet clinic",
+    "animal hospital",
+    "animal clinic",
+    "pet clinic",
+    "veterinary surgeon",
+    "veterinary doctor"
+   ],
+   "codes": [
+    "veterinary_care"
+   ]
+  },
+  "pet-services": {
+   "label": "Pet Shops & Grooming",
+   "synonyms": [
+    "pet shop",
+    "pet store",
+    "pet groomer",
+    "dog groomer",
+    "pet grooming",
+    "dog grooming",
+    "pet care",
+    "pet supply",
+    "pet service"
+   ],
+   "codes": [
+    "animal_and_pet_store",
+    "pet_care_service"
+   ]
+  },
+  "roofing": {
+   "label": "Roofing",
+   "synonyms": [
+    "roofer",
+    "roofing",
+    "roofing company",
+    "roofing contractor",
+    "roof repair"
+   ],
+   "codes": [
+    "roofing",
+    "ceiling_and_roofing_repair_and_service"
+   ],
+   "name": "\\broof(ing|ers?)\\b"
+  },
+  "hvac": {
+   "label": "Heating & Cooling",
+   "synonyms": [
+    "hvac",
+    "hvac company",
+    "hvac contractor",
+    "hvac service",
+    "heating",
+    "heating and cooling",
+    "heating and air conditioning",
+    "heating engineer",
+    "heating company",
+    "air conditioning",
+    "air conditioning company",
+    "air conditioning service",
+    "ac repair",
+    "ac service",
+    "ac installation",
+    "boiler repair",
+    "boiler service",
+    "furnace repair"
+   ],
+   "codes": [
+    "hvac_service",
+    "hvac_supplier"
+   ],
+   "name": "\\bhvac\\b|air condition|heating (&|and) (air|cooling)"
+  },
+  "landscaping": {
+   "label": "Landscaping & Gardening",
+   "synonyms": [
+    "landscaper",
+    "landscaping",
+    "landscaping company",
+    "gardener",
+    "gardening",
+    "gardening service",
+    "garden maintenance",
+    "lawn care",
+    "lawn service",
+    "lawn mowing",
+    "tree service",
+    "tree surgeon"
+   ],
+   "codes": [
+    "landscaping",
+    "indoor_landscaping"
+   ],
+   "name": "landscap|\\blawn\\b"
+  },
+  "painters": {
+   "label": "Painters",
+   "synonyms": [
+    "painter",
+    "painting contractor",
+    "painting service",
+    "painting company",
+    "house painter",
+    "decorator",
+    "painter and decorator",
+    "wall painting"
+   ],
+   "codes": [
+    "painting"
+   ]
+  },
+  "carpenters": {
+   "label": "Carpenters",
+   "synonyms": [
+    "carpenter",
+    "joiner",
+    "carpentry",
+    "joinery",
+    "woodworker"
+   ],
+   "codes": [
+    "carpenter"
+   ]
+  },
+  "handyman": {
+   "label": "Handyman Services",
+   "synonyms": [
+    "handyman",
+    "handymen",
+    "handyman service",
+    "home repair",
+    "odd job"
+   ],
+   "codes": [
+    "handyman"
+   ]
+  },
+  "locksmiths": {
+   "label": "Locksmiths",
+   "synonyms": [
+    "locksmith",
+    "key maker",
+    "key cutting",
+    "key shop"
+   ],
+   "codes": [
+    "key_and_locksmith"
+   ]
+  },
+  "pest-control": {
+   "label": "Pest Control",
+   "synonyms": [
+    "pest control",
+    "pest control service",
+    "pest control company",
+    "exterminator",
+    "termite control"
+   ],
+   "codes": [
+    "pest_control_service"
+   ],
+   "name": "pest control|\\btermite"
+  },
+  "flooring": {
+   "label": "Flooring & Tiles",
+   "synonyms": [
+    "flooring",
+    "flooring company",
+    "flooring contractor",
+    "flooring store",
+    "floor",
+    "carpet store",
+    "carpet shop",
+    "tile store",
+    "tile shop",
+    "tiler"
+   ],
+   "codes": [
+    "flooring_contractor",
+    "flooring_store",
+    "carpet_store",
+    "tile_store"
+   ]
+  },
+  "car-rental": {
+   "label": "Car Rental",
+   "synonyms": [
+    "car rental",
+    "car rental service",
+    "car rental company",
+    "car hire",
+    "rent a car",
+    "car on rent",
+    "vehicle rental",
+    "self drive car",
+    "van hire",
+    "van rental",
+    "truck rental"
+   ],
+   "codes": [
+    "vehicle_rental_service"
+   ],
+   "name": "rent[ -]?a[ -]?car|car (rental|hire)"
+  },
+  "car-wash": {
+   "label": "Car Wash",
+   "synonyms": [
+    "car wash",
+    "car washing",
+    "car detailing",
+    "auto detailing",
+    "car cleaning"
+   ],
+   "codes": [
+    "car_wash",
+    "auto_detailing"
+   ]
+  },
+  "florists": {
+   "label": "Florists",
+   "synonyms": [
+    "florist",
+    "flower shop",
+    "flower store",
+    "flower delivery",
+    "flower"
+   ],
+   "codes": [
+    "florist"
+   ],
+   "weak_codes": [
+    "flowers_and_gifts_store"
+   ],
+   "weak_name": "flor|flower|bloom|blum|fleur|fiori|bouquet|petal|kwiat|çiçek|cvet|цвет|букет|花|꽃|플라워|ورد|زهور|ดอกไม้"
+  },
+  "tattoo": {
+   "label": "Tattoo Studios",
+   "synonyms": [
+    "tattoo",
+    "tattoo studio",
+    "tattoo shop",
+    "tattoo artist",
+    "tattoo parlour",
+    "tattoo parlor",
+    "tattooist",
+    "piercing",
+    "piercing studio"
+   ],
+   "codes": [
+    "body_modification"
+   ]
+  },
+  "spas": {
+   "label": "Spas & Massage",
+   "synonyms": [
+    "spa",
+    "day spa",
+    "massage",
+    "massage therapist",
+    "massage therapy",
+    "massage parlour",
+    "massage parlor",
+    "massage center",
+    "massage centre",
+    "medical spa",
+    "med spa",
+    "wellness center",
+    "wellness centre",
+    "sauna"
+   ],
+   "codes": [
+    "spa",
+    "massage_therapy",
+    "sauna"
+   ]
+  },
+  "bars": {
+   "label": "Bars & Pubs",
+   "synonyms": [
+    "bar",
+    "pub",
+    "wine bar",
+    "cocktail bar",
+    "sports bar",
+    "lounge",
+    "tavern"
+   ],
+   "codes": [
+    "bar",
+    "lounge"
+   ]
+  },
+  "nightclubs": {
+   "label": "Nightclubs",
+   "synonyms": [
+    "nightclub",
+    "night club",
+    "disco"
+   ],
+   "codes": [
+    "dance_club"
+   ]
+  },
+  "fast-food": {
+   "label": "Fast Food & Takeaway",
+   "synonyms": [
+    "fast food",
+    "fast food restaurant",
+    "takeaway",
+    "take away",
+    "takeout",
+    "take out",
+    "food truck",
+    "street food"
+   ],
+   "codes": [
+    "fast_food_restaurant",
+    "food_truck_stand",
+    "fish_and_chips_restaurant"
+   ]
+  },
+  "physiotherapists": {
+   "label": "Physiotherapists",
+   "synonyms": [
+    "physiotherapist",
+    "physiotherapy",
+    "physiotherapy clinic",
+    "physio",
+    "physical therapist",
+    "physical therapy",
+    "physical therapy clinic"
+   ],
+   "codes": [
+    "physical_therapy"
+   ],
+   "name": "physio"
+  },
+  "mental-health": {
+   "label": "Psychologists & Therapists",
+   "synonyms": [
+    "psychologist",
+    "psychotherapist",
+    "psychotherapy",
+    "psychiatrist",
+    "therapist",
+    "counsellor",
+    "counselor",
+    "counselling",
+    "counseling",
+    "mental health clinic",
+    "mental health"
+   ],
+   "codes": [
+    "behavioral_or_mental_health_clinic"
+   ]
+  },
+  "child-care": {
+   "label": "Child Care",
+   "synonyms": [
+    "childcare",
+    "child care",
+    "child care center",
+    "child care centre",
+    "day care",
+    "daycare",
+    "day care center",
+    "day care centre",
+    "daycare center",
+    "creche",
+    "nanny",
+    "babysitter"
+   ],
+   "codes": [
+    "child_care_and_day_care",
+    "nanny_service"
+   ]
+  },
+  "laundry": {
+   "label": "Laundry & Dry Cleaning",
+   "synonyms": [
+    "laundry",
+    "laundry service",
+    "laundromat",
+    "launderette",
+    "dry cleaner",
+    "dry cleaning"
+   ],
+   "codes": [
+    "laundry_service"
+   ]
+  },
+  "storage": {
+   "label": "Storage",
+   "synonyms": [
+    "storage",
+    "self storage",
+    "storage unit",
+    "storage facility",
+    "storage company"
+   ],
+   "codes": [
+    "storage_facility"
+   ]
+  },
+  "taxis": {
+   "label": "Taxis & Chauffeurs",
+   "synonyms": [
+    "taxi",
+    "cab",
+    "taxi service",
+    "cab service",
+    "taxi company",
+    "minicab",
+    "limo",
+    "limousine",
+    "limo service",
+    "limousine service",
+    "chauffeur",
+    "chauffeur service",
+    "airport transfer"
+   ],
+   "codes": [
+    "taxi_or_ride_share_service"
+   ]
+  },
+  "funeral-services": {
+   "label": "Funeral Services",
+   "synonyms": [
+    "funeral",
+    "funeral home",
+    "funeral director",
+    "funeral service",
+    "funeral parlour",
+    "undertaker"
+   ],
+   "codes": [
+    "funeral_service"
+   ]
+  },
+  "elderly-care": {
+   "label": "Care Homes & Home Care",
+   "synonyms": [
+    "care home",
+    "retirement home",
+    "senior living",
+    "assisted living",
+    "home care",
+    "home care agency",
+    "home health care",
+    "elderly care",
+    "senior care",
+    "old age home"
+   ],
+   "codes": [
+    "senior_living_facility",
+    "home_health_care"
+   ]
+  },
+  "coworking": {
+   "label": "Coworking & Shared Offices",
+   "synonyms": [
+    "coworking",
+    "co working",
+    "coworking space",
+    "co working space",
+    "shared office",
+    "office space",
+    "serviced office"
+   ],
+   "codes": [
+    "coworking_space",
+    "shared_office_space"
+   ]
+  },
+  "engineering": {
+   "label": "Engineers",
+   "synonyms": [
+    "engineer",
+    "engineering",
+    "engineering company",
+    "engineering firm",
+    "engineering service",
+    "civil engineer",
+    "civil engineering",
+    "structural engineer",
+    "mechanical engineer"
+   ],
+   "codes": [
+    "engineering_service",
+    "structural_engineer",
+    "civil_engineer",
+    "mechanical_engineer"
+   ]
+  },
+  "wholesalers": {
+   "label": "Wholesalers & Distributors",
+   "synonyms": [
+    "wholesaler",
+    "wholesale",
+    "wholesale dealer",
+    "distributor",
+    "distributorship",
+    "supplier",
+    "stockist"
+   ],
+   "codes": [
+    "wholesaler",
+    "supplier_or_distributor"
+   ]
+  },
+  "tailors": {
+   "label": "Tailors & Alterations",
+   "synonyms": [
+    "tailor",
+    "tailoring",
+    "dressmaker",
+    "seamstress",
+    "alteration",
+    "clothing alteration",
+    "stitching"
+   ],
+   "codes": [
+    "sewing_and_alterations"
+   ]
+  },
+  "waste": {
+   "label": "Waste & Recycling",
+   "synonyms": [
+    "waste management",
+    "waste",
+    "waste disposal",
+    "garbage collection",
+    "junk removal",
+    "rubbish removal",
+    "skip hire",
+    "recycling",
+    "recycling center",
+    "recycling centre",
+    "scrap dealer"
+   ],
+   "codes": [
+    "garbage_collection_service",
+    "recycling_center",
+    "junk_removal_and_hauling",
+    "b2b_cleaning_and_waste_management",
+    "hazardous_waste_disposal",
+    "septic_service"
+   ]
+  },
+  "liquor": {
+   "label": "Wine & Liquor Shops",
+   "synonyms": [
+    "liquor store",
+    "liquor shop",
+    "liquor",
+    "wine shop",
+    "wine store",
+    "wine merchant",
+    "off licence",
+    "bottle shop",
+    "bottle store",
+    "alcohol shop"
+   ],
+   "codes": [
+    "liquor_store",
+    "beer_wine_spirits_store"
+   ]
+  },
+  "holiday-rentals": {
+   "label": "Holiday Rentals",
+   "synonyms": [
+    "holiday rental",
+    "holiday home",
+    "holiday let",
+    "holiday apartment",
+    "vacation rental",
+    "vacation home",
+    "short term rental",
+    "serviced apartment",
+    "villa rental"
+   ],
+   "codes": [
+    "holiday_rental_home",
+    "vacation_rental_agent"
+   ]
+  }
+ },
+ "other_words": {
+  "pizza_restaurant": [
+   "pizzeria",
+   "pizza place",
+   "pizza shop",
+   "pizza parlor"
+  ],
+  "burger_restaurant": [
+   "burger place",
+   "burger shop",
+   "burger joint"
+  ],
+  "delicatessen": [
+   "deli",
+   "delis"
+  ],
+  "butcher_shop": [
+   "butcher",
+   "meat shop"
+  ],
+  "fishmonger": [
+   "fish shop",
+   "fish market"
+  ],
+  "nursery_and_gardening_store": [
+   "garden center",
+   "garden centre",
+   "plant nursery",
+   "plant shop",
+   "garden store"
+  ],
+  "gas_station": [
+   "gas station",
+   "petrol station",
+   "petrol pump",
+   "filling station",
+   "fuel station"
+  ],
+  "towing_service": [
+   "tow truck",
+   "towing",
+   "towing company",
+   "breakdown service",
+   "car recovery"
+  ],
+  "chiropractic": [
+   "chiropractor",
+   "chiropractic clinic"
+  ],
+  "osteopathic_medicine": [
+   "osteopath",
+   "osteopathy"
+  ],
+  "dermatology": [
+   "dermatologist",
+   "skin doctor",
+   "skin clinic",
+   "skin specialist"
+  ],
+  "orthodontics": [
+   "orthodontist"
+  ],
+  "ophthalmology": [
+   "ophthalmologist",
+   "eye doctor",
+   "eye specialist",
+   "eye surgeon"
+  ],
+  "vision_or_eye_care_clinic": [
+   "eye clinic",
+   "eye care",
+   "eye hospital"
+  ],
+  "plastic_and_reconstructive_surgery": [
+   "plastic surgeon",
+   "cosmetic surgeon",
+   "plastic surgery",
+   "cosmetic surgery",
+   "cosmetic clinic"
+  ],
+  "pediatric_clinic": [
+   "pediatrician",
+   "paediatrician",
+   "child specialist",
+   "child doctor"
+  ],
+  "obstetrics_and_gynecology": [
+   "gynecologist",
+   "gynaecologist",
+   "gynae",
+   "obstetrician"
+  ],
+  "cardiology": [
+   "cardiologist",
+   "heart doctor",
+   "heart specialist"
+  ],
+  "orthopedics": [
+   "orthopedist",
+   "orthopaedic",
+   "orthopedic",
+   "orthopedic doctor",
+   "bone doctor"
+  ],
+  "otolaryngology": [
+   "ent",
+   "ent doctor",
+   "ent specialist",
+   "ent clinic"
+  ],
+  "urology": [
+   "urologist"
+  ],
+  "neurology": [
+   "neurologist"
+  ],
+  "fertility_clinic": [
+   "ivf",
+   "ivf clinic",
+   "ivf center",
+   "ivf centre",
+   "fertility center"
+  ],
+  "nutrition_service": [
+   "nutritionist",
+   "dietitian",
+   "dietician"
+  ],
+  "public_relations": [
+   "pr agency",
+   "pr firm",
+   "pr company",
+   "public relation agency",
+   "public relation firm"
+  ],
+  "sign_making": [
+   "sign maker",
+   "sign shop",
+   "sign company",
+   "signage",
+   "signage company"
+  ],
+  "land_surveying": [
+   "surveyor",
+   "land surveyor",
+   "land survey"
+  ],
+  "engraving": [
+   "engraver"
+  ],
+  "furniture_reupholstery": [
+   "upholsterer",
+   "upholstery",
+   "sofa repair"
+  ],
+  "musical_instrument_store": [
+   "music shop",
+   "music store",
+   "musical instrument shop",
+   "guitar shop"
+  ],
+  "masonry_concrete": [
+   "mason",
+   "masonry",
+   "bricklayer",
+   "concrete contractor",
+   "concrete company"
+  ],
+  "windows_installation": [
+   "window company",
+   "window installer",
+   "window installation",
+   "double glazing",
+   "window contractor"
+  ],
+  "glass_and_mirror_sales_service": [
+   "glazier",
+   "glass shop",
+   "glass company"
+  ],
+  "fence_and_gate_sales_service": [
+   "fencing contractor",
+   "fencing company",
+   "fence company",
+   "fence contractor",
+   "fencing"
+  ],
+  "lumber_store": [
+   "lumber yard",
+   "timber merchant",
+   "timber yard",
+   "timber shop"
+  ],
+  "building_supply_store": [
+   "building supplier",
+   "building supply",
+   "building material",
+   "building material supplier",
+   "building material shop",
+   "builders merchant"
+  ],
+  "pool_and_hot_tub_service": [
+   "pool service",
+   "swimming pool service",
+   "pool builder",
+   "swimming pool contractor",
+   "pool company"
+  ],
+  "kitchen_remodeling": [
+   "kitchen fitter",
+   "kitchen company",
+   "kitchen showroom",
+   "modular kitchen",
+   "kitchen remodeler"
+  ],
+  "bathroom_remodeling": [
+   "bathroom fitter",
+   "bathroom company",
+   "bathroom showroom"
+  ],
+  "altering_and_remodeling_contractor": [
+   "remodeler",
+   "remodeling contractor",
+   "remodeling company",
+   "home remodeling"
+  ],
+  "plasterer": [
+   "plastering",
+   "drywall contractor"
+  ],
+  "demolition_service": [
+   "demolition contractor",
+   "demolition company"
+  ],
+  "elevator_service": [
+   "lift company",
+   "elevator company",
+   "elevator repair"
+  ],
+  "fitness_trainer": [
+   "personal trainer",
+   "personal training",
+   "fitness coach"
+  ],
+  "martial_arts_club": [
+   "martial art",
+   "karate",
+   "judo",
+   "taekwondo",
+   "martial art studio",
+   "dojo"
+  ],
+  "boxing_gym": [
+   "boxing",
+   "boxing club"
+  ],
+  "b2b_telemarketing_service": [
+   "call center",
+   "call centre",
+   "bpo",
+   "bpo company",
+   "telemarketing",
+   "telemarketing company"
+  ],
+  "translation_service": [
+   "translator",
+   "translation",
+   "translation agency",
+   "translation company"
+  ],
+  "dj_service": [
+   "dj",
+   "djs",
+   "disc jockey"
+  ],
+  "party_equipment_rental": [
+   "party rental",
+   "party hire",
+   "event rental",
+   "event hire",
+   "tent rental"
+  ],
+  "religious_organization": [
+   "church",
+   "mosque",
+   "temple"
+  ],
+  "personal_injury_law": [
+   "personal injury lawyer",
+   "personal injury attorney",
+   "injury lawyer",
+   "accident lawyer"
+  ],
+  "immigration_law": [
+   "immigration lawyer",
+   "immigration attorney",
+   "immigration solicitor",
+   "immigration consultant"
+  ],
+  "divorce_and_family_law": [
+   "family lawyer",
+   "divorce lawyer",
+   "family law",
+   "divorce attorney",
+   "family solicitor"
+  ],
+  "criminal_defense_law": [
+   "criminal lawyer",
+   "criminal defense lawyer",
+   "criminal defense attorney",
+   "criminal solicitor"
+  ],
+  "employment_law": [
+   "employment lawyer",
+   "labor lawyer",
+   "labour lawyer",
+   "employment solicitor"
+  ],
+  "real_estate_law": [
+   "real estate lawyer",
+   "property lawyer",
+   "real estate attorney",
+   "conveyancing solicitor",
+   "conveyancer"
+  ],
+  "bankruptcy_law": [
+   "bankruptcy lawyer",
+   "insolvency lawyer"
+  ],
+  "ip_and_internet_law": [
+   "ip lawyer",
+   "trademark lawyer",
+   "patent lawyer"
+  ]
+ }
+}

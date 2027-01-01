@@ -1,0 +1,3 @@
+duckdb~=2.0
+fastapi~=0.170
+uvicorn~=0.58
